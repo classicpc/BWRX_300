@@ -1,0 +1,473 @@
+
+  <!-- Common SVG Gradients & Definitions -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#0b1317"/><stop offset=".16" stop-color="#34494f"/>
+        <stop offset=".36" stop-color="#8fa9b1"/><stop offset=".55" stop-color="#5f7882"/>
+        <stop offset=".85" stop-color="#22343b"/><stop offset="1" stop-color="#090f12"/>
+      </linearGradient>
+      <linearGradient id="gShade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".28" stop-color="#fff" stop-opacity=".16"/>
+        <stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/>
+      </linearGradient>
+      <linearGradient id="gWater" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#0f3a5e"/><stop offset=".35" stop-color="#3b93d4"/>
+        <stop offset=".65" stop-color="#2a73ae"/><stop offset="1" stop-color="#0c2e4a"/>
+      </linearGradient>
+      <linearGradient id="gCyl" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#16262d"/><stop offset=".28" stop-color="#8fa9b1"/>
+        <stop offset=".5" stop-color="#5f7882"/><stop offset="1" stop-color="#16262d"/>
+      </linearGradient>
+      <linearGradient id="gShadeV" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".3" stop-color="#fff" stop-opacity=".2"/>
+        <stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/>
+      </linearGradient>
+      <linearGradient id="gTube" gradientUnits="userSpaceOnUse" x1="160" y1="0" x2="540" y2="0">
+        <stop id="gtA" offset="0" stop-color="#3b93d4"/><stop id="gtB" offset="1" stop-color="#e0903a"/>
+      </linearGradient>
+      <clipPath id="vin">
+        <path d="M108,152 C108,134 126,124 145,124 C164,124 182,134 182,152 V338 C182,356 164,363 145,363 C126,363 108,356 108,338 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+
+  <div class="app-container">
+    <!-- Top Header Bar -->
+    <header class="app-header">
+      <div class="brand">
+        <h1>BWRX-300<small>educational control room · simplified model</small></h1>
+      </div>
+      <div class="header-center">
+        <div class="stages" id="stages"></div>
+      </div>
+      <div class="header-right">
+        <div class="mode-picker" aria-label="Simulator experience and environment">
+          <div class="mode-toggle" role="group" aria-label="Experience">
+            <button class="opt" type="button" id="oGuided" aria-pressed="true" title="Guided recovery experience">Guided</button>
+            <button class="opt" type="button" id="oFree" aria-pressed="false" title="Free play experience">Free Play</button>
+          </div>
+          <div class="mode-toggle mode-environments" id="modeEnvOptions" role="group" aria-label="Environment" hidden>
+            <button class="opt" type="button" id="oBasic" aria-pressed="false" title="Basic 2D simulator">Basic · 2D</button>
+            <button class="opt" type="button" id="oAdvanced" aria-pressed="false" title="Advanced 3D simulator">Advanced · 3D</button>
+          </div>
+        </div>
+        <div class="score-badge">
+          <span class="lab">Score</span>
+          <b id="score">0</b>
+        </div>
+      </div>
+    </header>
+
+    <!-- Action Hero Mission Banner: Clear, unmissable, step-by-step guidance for non-technical users -->
+    <section class="mission-hero" id="missionHero">
+      <div class="mission-directive-wrap">
+        <div class="mission-step-pill" id="missionStepPill">STEP 1</div>
+        <div class="mission-texts">
+          <div class="mission-primary" id="coachT">PRESS "START PLANT" TO INITIATE CLEAN POWER SEQUENCE</div>
+          <div class="mission-sub" id="coachS">The reactor is cold and in safe standby. Starting brings the core to a self-sustaining clean reaction.</div>
+          <div class="guided-progress-row" id="guidedProgressRow">
+            <span class="guided-step-label" id="guidedStepLabel">Scenario Progress: Step 1 of 5</span>
+            <div class="guided-progress-track">
+              <div class="guided-progress-fill" id="guidedProgressFill" style="width: 10%"></div>
+            </div>
+          </div>
+          <div class="warmup-bar-wrap" id="warmupBarWrap" style="display:none; width: 100%; height: 6px; background: rgba(0,0,0,0.12); border-radius: 3px; overflow: hidden; margin-top: 4px;">
+            <div id="warmupProgressBar" style="width: 0%; height: 100%; background: #0284c7; transition: width 0.3s ease;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="mission-mode-toggle">
+        <div class="sim-speed-wrap" style="display:inline-flex; align-items:center; gap:2px; position:relative;">
+          <div class="fast-actions">
+            <button type="button" class="view-mode-btn fast-heat-btn" id="btnFast100C" style="display:none;" title="Instantly heat core water to 100 °C boiling point">⏩ Heat 100°C</button>
+            <button type="button" class="view-mode-btn fast-heat-btn" id="btnFastHeat" style="display:none;" title="Accelerate core heat-up to 285 °C / 6.8 MPa to roll turbine">⚡ Steam Ready</button>
+            <button type="button" class="view-mode-btn fast-heat-btn" id="btnFastFullPower" style="display:none;" title="Accelerate turbine output to 300 MWe (100% full power)">⚡ Fast to 100%</button>
+          </div>
+          <span class="mode-label">SPEED:</span>
+          <button type="button" class="view-mode-btn speed-btn active" data-speed="1" title="1x Real-time simulation">1x</button>
+          <button type="button" class="view-mode-btn speed-btn" data-speed="2" title="2x Accelerated simulation">2x</button>
+          <button type="button" class="view-mode-btn speed-btn" data-speed="5" title="5x Fast simulation">5x</button>
+        </div>
+        <button type="button" class="view-mode-btn" id="btnProMode" title="Toggle 26-tile engineering alarm annunciators">🔬 Annunciators</button>
+      </div>
+    </section>
+
+    <!-- Main Screen Console Grid: 3 side-by-side columns to fit 100vh with no screen scrolling -->
+    <main class="console-grid">
+      <!-- Column 1: Live Plant Mimic & Annunciator Panel -->
+      <section class="col-mimic">
+        <div class="mimic-box" id="mimicBox">
+          <!-- Animation Toolbar -->
+          <div class="p3bar" id="pbar">
+            <span id="p3only" class="p3only">
+              <button class="act" type="button" id="p3L" aria-label="Rotate left" title="Rotate left">&#9664;</button>
+              <button class="act" type="button" id="p3R" aria-label="Rotate right" title="Rotate right">&#9654;</button>
+              <button class="act" type="button" id="p3Reset" title="Reset angle and zoom">Reset</button>
+              <button class="act" type="button" id="p3ZoomIn" title="Zoom in (or use mouse scroll wheel)">🔍+</button>
+              <button class="act" type="button" id="p3ZoomOut" title="Zoom out (or use mouse scroll wheel)">🔍−</button>
+              <button class="opt" type="button" id="p3Lab" aria-pressed="true" title="Toggle 3D Labels">Labels</button>
+              <button class="opt" type="button" id="p3Focus" aria-pressed="false" title="Toggle Reactor Framing vs Whole Plant">⚛ Reactor focus</button>
+              <!-- Direct open in new window buttons with popout icon -->
+              <button class="act highlight" type="button" id="p3Rpv" title="Inspect Reactor Pressure Vessel">⚛ RPV ↗</button>
+              <button class="act highlight" type="button" id="p3IC" title="Inspect Isolation Condenser">🛡 IC Room ↗</button>
+              <button class="act highlight" type="button" id="p3Turb" title="Inspect Turbine Hall">⚙ Turbine ↗</button>
+              <button class="act highlight" type="button" id="p3Cond" title="Inspect Condenser Room">💧 Condenser ↗</button>
+            </span>
+            <button class="act" type="button" id="pMode" title="Toggle 2D schematic / 3D model">2D diagram</button>
+            <button class="opt" type="button" id="btn2ndScreen" aria-pressed="true" title="Open full display on 2nd monitor">🖥 2nd Screen</button>
+            <button class="opt" type="button" id="btnNewTab" aria-pressed="false" title="Open as full-size browser tab">📑 Full Tab</button>
+            <span class="lab" id="p3hint">Drag to rotate · Scroll to zoom · Click any component to inspect ↗</span>
+          </div>
+
+          <!-- Pop-up Blocked Notification (Shown only if browser blocks popups) -->
+          <div id="popupBlockedBanner" class="popup-blocked-banner" hidden>
+            <span id="popupBlockedMsg">⚠️ Pop-up window was blocked by your browser.</span>
+            <a id="popupBlockedLink" href="detail?part=rpv" target="_blank" class="popup-blocked-btn">Open Component Detail in New Tab ↗</a>
+            <small style="color:#666;">(Tip: click the popup icon in your URL bar to Always Allow)</small>
+            <button id="popupBlockedDismiss" type="button" class="popup-blocked-close" onclick="this.parentElement.hidden=true">✕</button>
+          </div>
+
+          <!-- Live 3D / 2D Canvas Area -->
+          <div class="canvas-wrap">
+            <canvas id="p3c" tabindex="0" role="img" aria-label="Rotatable 3D view of the BWRX-300 plant"></canvas>
+
+            <!-- 2D Engineering Process Schematic (Interactive & Live) -->
+            <svg id="mimic" hidden viewBox="0 -66 760 555" role="img" aria-label="Live engineering process schematic of the BWRX-300 plant">
+              <defs>
+                <marker id="arrBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/>
+                </marker>
+                <marker id="arrOrange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 z" fill="#ea580c"/>
+                </marker>
+                <marker id="arrPurple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 z" fill="#7c3aed"/>
+                </marker>
+              </defs>
+
+              <!-- Reactor Building Pool & Steel Containment (Clickable: containment) -->
+              <g id="contG" class="schem-sub" data-sub="containment" tabindex="0" role="button" aria-label="Inspect Containment and Suppression Pool">
+                <rect class="pool" x="34" y="84" width="276" height="332" rx="6"/>
+                <text class="txt" x="302" y="408" text-anchor="end" style="font-size:9.5px;fill:#2b5c82">REACTOR BUILDING POOL</text>
+                <rect class="cont" x="78" y="102" width="168" height="296" rx="16"/>
+                <text class="txt" x="162" y="116" text-anchor="middle" style="font-size:10px;font-weight:700">STEEL CONTAINMENT</text>
+                <rect id="spool" x="86" y="366" width="152" height="24" rx="4" fill="#2b79b8" opacity=".88"/>
+                <text class="txt" x="162" y="382" text-anchor="middle" style="fill:#f8fafc;font-size:9.5px;font-weight:600">SUPPRESSION POOL (WETWELL)</text>
+                <!-- Filtered Containment Vent -->
+                <path class="pipe-thin" d="M246,145 H295 V125" stroke="#64748b" stroke-width="2.5" fill="none" stroke-dasharray="4 3"/>
+                <polygon id="vVent" class="valve" points="266,139 282,151 282,139 266,151"/>
+                <text class="txt" x="296" y="120" text-anchor="middle" style="font-size:8.5px">FILTERED VENT</text>
+              </g>
+
+              <!-- Process Piping Base Layer (Color-coded: Orange = Steam/Hot, Blue = Water/Cool, Purple = Boron) -->
+              <!-- Main Steam Line (RPV -> MSIV -> Stop/Gov -> Turbine) -->
+              <path class="pipe-steam" d="M162,120 V46 H450" marker-end="url(#arrOrange)"/>
+              <!-- Turbine Exhaust to Main Condenser -->
+              <path class="pipe-steam" d="M495,78 V172" marker-end="url(#arrOrange)"/>
+              <!-- Turbine Bypass Line -->
+              <path class="pipe-steam" d="M410,46 V118 H590 V172" marker-end="url(#arrOrange)"/>
+              <!-- SRV / ADS Relief Line to Suppression Pool -->
+              <path class="pipe-steam" d="M196,128 H222 V366" marker-end="url(#arrOrange)"/>
+              <!-- IC Steam Supply & Gravity Condensate Return -->
+              <rect class="pool ic" x="48" y="-44" width="256" height="78" rx="6" stroke-width="2"/>
+              <path class="pipe-steam ic" d="M134,124 V-26 H146" marker-end="url(#arrOrange)"/>
+              <path class="pipe-water ic" d="M146,20 H94 V320 H118" marker-end="url(#arrBlue)"/>
+              <!-- Feedwater Return Line (Condenser -> Pump -> Heaters -> RPV) -->
+              <path class="pipe-water" d="M510,224 V290 H370 V168 H206" marker-end="url(#arrBlue)"/>
+              <!-- Lake Ontario CW Cooling Loop -->
+              <path class="pipe-water" d="M352,248 H418 V196 H450" marker-end="url(#arrBlue)"/>
+              <path class="pipe-steam" d="M645,196 H692 V248 H645" marker-end="url(#arrOrange)"/>
+
+              <!-- Boron Injection System (SLC) -->
+              <g id="boronG" class="schem-sub" data-sub="boron" tabindex="0" role="button" aria-label="Inspect Boron Injection System (SLC)">
+                <rect x="6" y="254" width="44" height="58" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+                <rect id="boronTankFill" x="8" y="262" width="40" height="48" rx="2" fill="#8b5cf6" opacity="0.65"/>
+                <text class="txt" x="28" y="248" text-anchor="middle" style="fill:#5b21b6;font-size:9px;font-weight:700">SLC BORON</text>
+                <text class="txt" x="28" y="324" text-anchor="middle" style="fill:#5b21b6;font-size:8.5px">Na-PENTABORATE</text>
+                <path class="pipe-boron" d="M50,283 H118" marker-end="url(#arrPurple)"/>
+                <path id="fBoron" class="flow" d="M50,283 H118" stroke="#a855f7" stroke-width="3"/>
+                <circle id="slcPump" class="eq" cx="68" cy="283" r="9" style="stroke:#7c3aed"/>
+                <text class="txt in" x="68" y="286" text-anchor="middle" style="font-size:8px">P</text>
+                <polygon id="vSlc" class="valve" points="88,276 102,290 102,276 88,290" style="stroke:#7c3aed"/>
+                <text class="txt" x="95" y="270" text-anchor="middle" style="fill:#5b21b6;font-size:8.5px">SLC</text>
+              </g>
+
+              <!-- Reactor Pressure Vessel (RPV) Cutaway -->
+              <g id="rpvG" class="schem-sub" data-sub="rpv" tabindex="0" role="button" aria-label="Inspect Reactor Pressure Vessel">
+                <title>Click to inspect Reactor Pressure Vessel</title>
+                <path d="M118,148 C118,126 140,116 162,116 C184,116 206,126 206,148 V338 C206,358 184,367 162,367 C140,367 118,358 118,338 Z" fill="url(#gSteel)" stroke="#6a858e" stroke-width="2"/>
+                <path d="M124,150 C124,132 142,122 162,122 C182,122 200,132 200,150 V336 C200,354 182,361 162,361 C142,361 124,354 124,336 Z" fill="#0d1920"/>
+                <rect id="wtr" x="124" y="168" width="76" height="198" fill="url(#gWater)" opacity=".85"/>
+                <!-- Steam Dryer & Separators -->
+                <g stroke="#9fb5bb" stroke-width="1.5" fill="none"><path d="M132,144 l5,-11 l5,11 l5,-11 l5,11 l5,-11 l5,11 l5,-11 l5,11 l5,-11 l5,11 l5,-11 l5,11"/></g>
+                <rect x="130" y="144" width="64" height="4" fill="#3a4f57"/>
+                <g fill="#6f8b94"><rect x="136" y="150" width="5" height="22"/><rect x="148" y="150" width="5" height="22"/><rect x="159" y="150" width="5" height="22"/><rect x="170" y="150" width="5" height="22"/><rect x="182" y="150" width="5" height="22"/></g>
+                <!-- Tall Chimney Riser -->
+                <rect x="143" y="176" width="38" height="122" fill="#0d1920" fill-opacity=".55" stroke="#7f9aa2" stroke-width="2"/>
+                <!-- 240 Fuel Assemblies Core -->
+                <rect x="128" y="298" width="68" height="58" fill="none" stroke="#7f9aa2" stroke-width="3"/>
+                <rect id="core" x="131" y="298" width="62" height="56" rx="2" fill="#3a1f1a"/>
+                <g stroke="#000" stroke-opacity=".5" stroke-width="1.2">
+                  <line x1="143" x2="143" y1="298" y2="354"/><line x1="155" x2="155" y1="298" y2="354"/><line x1="167" x2="167" y1="298" y2="354"/><line x1="179" x2="179" y1="298" y2="354"/>
+                  <line x1="131" x2="193" y1="312" y2="312"/><line x1="131" x2="193" y1="326" y2="326"/><line x1="131" x2="193" y1="340" y2="340"/>
+                </g>
+                <!-- 57 Bottom-Entry Control Rods -->
+                <g id="rods" stroke="#0c1519" stroke-width="5" stroke-linecap="butt">
+                  <line x1="137" x2="137" y1="354" y2="318"/><line x1="149" x2="149" y1="354" y2="318"/><line x1="161" x2="161" y1="354" y2="318"/><line x1="173" x2="173" y1="354" y2="318"/><line x1="185" x2="185" y1="354" y2="318"/>
+                </g>
+                <!-- Feedwater Sparger -->
+                <line x1="200" y1="168" x2="168" y2="168" stroke="#3b93d4" stroke-width="3"/>
+                <rect x="152" y="107" width="20" height="9" rx="2" fill="url(#gSteel)" stroke="#6a858e"/>
+                <rect x="205" y="161" width="9" height="14" rx="2" fill="url(#gSteel)" stroke="#6a858e"/>
+                <path d="M118,148 C118,126 140,116 162,116 C184,116 206,126 206,148 V338 C206,358 184,367 162,367 C140,367 118,358 118,338 Z" fill="url(#gShade)" pointer-events="none"/>
+                <text class="txt" x="162" y="356" text-anchor="middle" style="fill:#e2e8f0;font-size:8.5px;font-weight:700">RPV CORE</text>
+              </g>
+
+              <!-- Natural Circulation & Live Flow Overlays -->
+              <path id="riser" class="flow" d="M162,296 V182" stroke="#f97316" stroke-width="3"/>
+              <path id="dcL" class="flow" d="M128,162 V336" stroke="#3b93d4" stroke-width="2.5"/>
+              <path id="dcR" class="flow" d="M196,162 V336" stroke="#3b93d4" stroke-width="2.5"/>
+              <path id="fSteam" class="flow" d="M162,116 V46 H450" stroke="#fb923c" stroke-width="3"/>
+              <path id="fExh" class="flow" d="M495,78 V172" stroke="#fb923c" stroke-width="2.5"/>
+              <path id="fByp" class="flow" d="M410,46 V118 H590 V172" stroke="#f59e0b" stroke-width="2.5"/>
+              <path id="fSrv" class="flow" d="M196,128 H222 V366" stroke="#f97316" stroke-width="2.5"/>
+              <path id="fIcIn" class="flow ic" d="M134,124 V-26 H146" stroke="#fb923c" stroke-width="2.5"/>
+              <path id="fIcOut" class="flow ic" d="M146,20 H94 V320 H118" stroke="#3b93d4" stroke-width="2.5"/>
+              <path id="fFw" class="flow" d="M510,224 V290 H370 V168 H206" stroke="#3b93d4" stroke-width="3"/>
+              <path id="fCwIn" class="flow" d="M352,248 H418 V196 H450" stroke="#3b93d4" stroke-width="2.5"/>
+              <path id="fCwOut" class="flow" d="M645,196 H692 V248 H645" stroke="#f97316" stroke-width="2.5"/>
+
+              <!-- Isolation Condenser (IC) -->
+              <g id="icG" class="schem-sub" data-sub="ic" tabindex="0" role="button" aria-label="Inspect Isolation Condenser">
+                <title>Click to inspect Isolation Condenser</title>
+                <rect class="eq ic" x="146" y="-34" width="90" height="9" rx="3"/><rect class="eq ic" x="146" y="16" width="90" height="9" rx="3"/>
+                <g class="ic" stroke="#3a525b" stroke-width="3">
+                  <line x1="156" x2="156" y1="-25" y2="16"/><line x1="170" x2="170" y1="-25" y2="16"/><line x1="184" x2="184" y1="-25" y2="16"/>
+                  <line x1="198" x2="198" y1="-25" y2="16"/><line x1="212" x2="212" y1="-25" y2="16"/><line x1="226" x2="226" y1="-25" y2="16"/>
+                </g>
+                <text class="txt ic" x="242" y="-14" style="font-weight:700;font-size:9.5px">ISOLATION</text>
+                <text class="txt ic" x="242" y="-2" style="font-weight:700;font-size:9.5px">CONDENSER</text>
+                <polygon id="vIC" class="valve ic" points="124,58 144,74 144,58 124,74"/>
+                <text class="txt" x="150" y="70" style="font-size:8.5px">IC VALVE</text>
+                <rect x="48" y="-44" width="256" height="78" rx="6" fill="transparent" stroke="none" pointer-events="all"/>
+              </g>
+
+              <!-- Main Steam Line Valves & SRV -->
+              <polygon id="vPrim" class="valve" points="256,38 276,54 276,38 256,54"/>
+              <text class="txt" x="266" y="30" text-anchor="middle" style="font-size:9px;font-weight:600">MSIV</text>
+              <polygon id="vGov" class="valve" points="342,38 362,54 362,38 342,54"/>
+              <polygon id="vSrv" class="valve" points="212,158 232,172 232,158 212,172"/>
+
+              <!-- Turbine / Generator / Grid -->
+              <g id="turbG" class="schem-sub" data-sub="turb" tabindex="0" role="button" aria-label="Inspect Turbine and Generator">
+                <title>Click to inspect Turbine Hall & Generator</title>
+                <polygon id="turb" class="eq" points="450,26 540,10 540,82 450,66"/>
+                <g stroke="#000" stroke-opacity=".45" stroke-width="1.5">
+                  <line x1="468" y1="24" x2="468" y2="68"/><line x1="484" y1="22" x2="484" y2="70"/>
+                  <line x1="500" y1="19" x2="500" y2="73"/><line x1="516" y1="16" x2="516" y2="76"/><line x1="530" y1="13" x2="530" y2="79"/>
+                </g>
+                <polygon points="450,26 540,10 540,82 450,66" fill="url(#gShadeV)" pointer-events="none"/>
+                <text class="txt" x="496" y="52" text-anchor="middle" style="fill:#dce9ec;font-weight:700">TURBINE</text>
+                <line x1="540" y1="46" x2="574" y2="46" stroke="#6a858e" stroke-width="5"/>
+                <circle id="gen" class="eq" cx="602" cy="46" r="26"/><text class="big in" x="602" y="52" text-anchor="middle">G</text>
+                <text id="tMWe" class="tag" x="602" y="92" text-anchor="middle">0 MWe</text>
+                <path d="M628,46 H674 M692,24 L682,68 M692,24 L702,68 M672,40 H712 M676,52 H708" stroke="#6a858e" stroke-width="2.5" fill="none"/>
+                <text class="txt" x="692" y="86" text-anchor="middle">GRID</text>
+                <text id="tDisp" class="tag" x="692" y="102" text-anchor="middle" style="fill:#0284c7"></text>
+              </g>
+
+              <!-- Main Condenser & Lake Ontario Cooling -->
+              <g id="condG" class="schem-sub" data-sub="cond" tabindex="0" role="button" aria-label="Inspect Main Condenser and Lake Cooling">
+                <title>Click to inspect Main Condenser & Lake Cooling</title>
+                <rect class="eq" x="450" y="172" width="195" height="52" rx="6"/>
+                <path d="M464,202 q8,-8 16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0" stroke="#3f9be0" stroke-width="2" fill="none"/>
+                <text class="txt in" x="548" y="190" text-anchor="middle" style="font-weight:700">MAIN CONDENSER</text>
+                <polygon id="vBy" class="valve" points="399,90 421,106 421,90 399,106"/>
+                <text class="txt" x="426" y="102" style="font-size:9px">BYPASS</text>
+                <!-- CW Pumps & Lake Intake/Discharge -->
+                <circle id="cwPump" class="eq" cx="386" cy="248" r="11"/>
+                <text class="txt in" x="386" y="251" text-anchor="middle" style="font-size:8.5px">CW</text>
+              </g>
+
+              <!-- Feedwater System -->
+              <g id="fwG" class="schem-sub" data-sub="fw" tabindex="0" role="button" aria-label="Inspect Feedwater System">
+                <title>Click to inspect Feedwater & Level Control</title>
+                <circle id="pump" class="eq" cx="468" cy="290" r="15"/><text class="txt in" x="468" y="294" text-anchor="middle">P</text>
+                <rect x="388" y="280" width="38" height="20" rx="4" fill="#1e293b" stroke="#3b93d4" stroke-width="1.5"/>
+                <text class="txt in" x="407" y="293" text-anchor="middle" style="font-size:8px">HTR</text>
+                <polygon id="vFwChk" class="valve" points="322,161 338,175 338,161 322,175"/>
+                <text class="txt" x="468" y="320" text-anchor="middle" style="fill:#2563eb;font-size:9.5px;font-weight:600">FEEDWATER PUMP & HEATERS</text>
+              </g>
+
+              <!-- Live Telemetry Tags & Engineering Legend -->
+              <text id="tSteam" class="tag" x="172" y="68"></text>
+              <text id="tCore" class="tag" x="36" y="432"></text>
+              <text id="tLvl" class="tag" x="36" y="452"></text>
+              <text id="tIC" class="txt" x="48" y="-52" style="fill:#0284c7;font-weight:600"></text>
+              <text id="tPool" class="tag" x="36" y="472"></text>
+
+              <!-- Color Legend -->
+              <g transform="translate(520, 415)">
+                <rect x="0" y="0" width="225" height="62" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+                <line x1="12" y1="15" x2="36" y2="15" stroke="#ea580c" stroke-width="3"/>
+                <text class="txt" x="44" y="19" style="font-size:9.5px;fill:#0f172a">Orange: Steam / Hot Discharge</text>
+                <line x1="12" y1="32" x2="36" y2="32" stroke="#2563eb" stroke-width="3"/>
+                <text class="txt" x="44" y="36" style="font-size:9.5px;fill:#0f172a">Blue: Water / Cool Intake</text>
+                <line x1="12" y1="49" x2="36" y2="49" stroke="#7c3aed" stroke-width="3"/>
+                <text class="txt" x="44" y="53" style="font-size:9.5px;fill:#0f172a">Purple: Boron Injection (SLC)</text>
+              </g>
+            </svg>
+
+            <!-- Contextual Subsystem Inspector Side Panel -->
+            <aside class="sub-inspector" id="subInspector" hidden aria-label="Subsystem Inspector">
+              <div class="sub-ins-header" id="insHeader">
+                <div class="sub-ins-title-wrap">
+                  <span class="sub-ins-badge" id="insBadge">READY</span>
+                  <h3 class="sub-ins-title" id="insTitle">Subsystem</h3>
+                </div>
+                <button type="button" class="sub-ins-close" id="insClose" title="Close subsystem panel">✕</button>
+              </div>
+              <div class="sub-ins-body">
+                <div class="sub-ins-stats" id="insStats"></div>
+                <p class="sub-ins-desc" id="insDesc"></p>
+                <div class="sub-ins-role" id="insRole"></div>
+                <div class="sub-ins-controls" id="insControls"></div>
+              </div>
+              <div class="sub-ins-footer" id="insFooter">
+                <button type="button" class="act highlight" id="insOpenDetail">Open 3D Room View ↗</button>
+              </div>
+            </aside>
+
+            <!-- Compact Hover Tooltip for Subsystems -->
+            <div class="sub-tooltip" id="subTooltip" hidden role="tooltip"></div>
+
+            <!-- Free Play SCRAM Investigation & Recovery Panel -->
+            <div class="scram-recovery-panel" id="scramRecoveryPanel" hidden>
+              <div class="scram-rec-header">
+                <span class="scram-rec-pill">REACTOR SCRAMMED · INVESTIGATION & RECOVERY</span>
+                <button type="button" class="sub-ins-close" id="scramRecMin" title="Minimize/Expand recovery panel">▾</button>
+              </div>
+              <div class="scram-rec-body" id="scramRecBody">
+                <p class="scram-rec-why" id="scramRecWhy"></p>
+                <div class="scram-rec-status" id="scramRecStatus"></div>
+                <div class="scram-rec-checks" id="scramRecChecks"></div>
+                <div class="scram-rec-actions">
+                  <button type="button" class="act highlight" id="btnScramRecover" disabled>Reset SCRAM & Resume Free Play</button>
+                  <button type="button" class="act" id="btnScramFullReset">Full Simulation Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Result Overlay (Guided completion / Failure) -->
+            <div class="result" id="result" hidden></div>
+          </div>
+        </div>
+
+        <!-- Pro Annunciator Display (Shown in Advanced Mode or when toggled) -->
+        <div class="ann-panel" id="proAnnPanel" style="display:none;">
+          <div class="ann-header">
+            <span class="lab">ANNUNCIATOR PANEL</span>
+            <small>STEADY STATUS DISPLAY</small>
+          </div>
+          <div class="ann-grid" id="annGrid"></div>
+        </div>
+      </section>
+
+      <!-- Column 2: Operator desk (rate bars and control rod insertion lever) -->
+      <section class="col-desk">
+        <div class="card desk-card">
+          <!-- Digital Rate Bars -->
+          <div class="desk-bars">
+            <div class="bar">
+              <span class="lab">Heat-up</span>
+              <span class="tr"><i class="fl" id="bHeat" style="width:0"></i><i class="mk" style="left:60%"></i></span>
+              <b id="vHeat">0</b>
+            </div>
+            <div class="bar">
+              <span class="lab">Rods inserted</span>
+              <span class="tr"><i class="fl" id="bRod" style="width:0;background:var(--water)"></i></span>
+              <b id="vRod">0%</b>
+            </div>
+          </div>
+
+          <!-- Controls Deck: Lever + Start Button -->
+          <div class="controls-deck">
+            <div class="leverbox-outer">
+              <div class="lab">Control-rod insertion lever</div>
+              <div class="action-pointer" id="cueLever" style="display:none;">👉 LOWER INSERTION</div>
+              <div class="leverbox">
+                <div class="scale" id="scale"></div>
+                <div class="lever" id="lever" tabindex="0" role="slider" aria-label="Control-rod insertion lever" aria-orientation="vertical" aria-valuemin="20" aria-valuemax="100" aria-valuenow="100">
+                  <div class="track"></div>
+                  <div class="ticks"></div>
+                  <div class="rodact" id="rodact"></div>
+                  <div class="knob" id="knob">100</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="button-area">
+              <div class="readout">
+                <span id="leverVal">0 %</span>
+                <small>power demand</small>
+              </div>
+              <div class="action-pointer action-pointer-start" id="cueStart" hidden></div>
+              <button id="start" type="button">START<br>PLANT</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 3: The four main dials, with the event log underneath -->
+      <section class="col-systems">
+        <!-- 4 Precision Gauges (2x2) -->
+        <div class="dials-grid">
+          <div class="dial" id="dP"></div>
+          <div class="dial" id="dE"></div>
+          <div class="dial" id="dPr"></div>
+          <div class="dial" id="dL"></div>
+        </div>
+
+        <div class="systems-mount" hidden aria-hidden="true">
+          <div class="mini-grid" id="mini"></div>
+          <div class="groups-container" id="groups"></div>
+        </div>
+
+        <div class="systems-panel">
+          <div class="panel-title">Event log</div>
+          <div class="tab-content" id="tabPaneLog">
+            <div class="log-wrap" id="log"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Shift Brief / Mission Instructions Modal (Hidden on load, accessible via 'ℹ Info' button in header) -->
+  <div class="intro-modal-wrap" id="introModalWrap" hidden aria-modal="true" role="dialog" aria-labelledby="introHeading">
+    <div class="intro" id="intro">
+      <div class="intro-header">
+        <b id="introHeading">Run a small modular reactor</b>
+        <button class="intro-close-btn" id="introClose" type="button" title="Dismiss modal (Esc)">✕</button>
+      </div>
+      <span>Press <b>START PLANT</b>, verify Boron OFF and rods 100% inserted, then lower rod insertion through 80%, 50%, and 20%. Heat up gently, synchronize at 300 MWe, and keep the plant safe.</span>
+      <div class="setup">
+        <div class="seg">
+          <span class="lab">Mode:</span>
+          <button class="opt" type="button" id="oGuidedModal" aria-pressed="true">Guided</button>
+          <button class="opt" type="button" id="oFreeModal" aria-pressed="false">Free play</button>
+        </div>
+      </div>
+      <div class="intro-footer">
+        <span class="note">BWRX-300 SMR (~870 MWt / 300 MWe), natural circulation, isolation condenser.</span>
+        <button class="btn-start-modal" type="button" id="btnStartModal">START PLANT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts in Modular Architecture -->
+  
+  
+  
+  

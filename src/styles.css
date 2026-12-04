@@ -1,0 +1,851 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+/* There is no dark theme. Keeping this variant scoped to a `.dark` ancestor (which nothing sets)
+   stops Tailwind falling back to the OS dark-mode media query for the `dark:` classes in shadcn components. */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root block defines the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --color-success: var(--museum-success);
+  --color-caution: var(--museum-caution);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  /* Nuclear green / industrial palette. "teal" keeps its name because the renderer reads it; it is the primary accent. */
+  --museum-paper: oklch(0.966 0.007 150);
+  --museum-surface: oklch(0.987 0.004 150);
+  --museum-soft: oklch(0.932 0.011 150);
+  --museum-sunk: oklch(0.905 0.013 150);
+  --museum-line: oklch(0.845 0.016 150);
+  --museum-ink: oklch(0.22 0.02 160);
+  --museum-dim: oklch(0.45 0.02 155);
+  --museum-teal: oklch(0.50 0.13 150);
+  --museum-success: oklch(0.55 0.15 145);
+  --museum-caution: oklch(0.82 0.165 92);
+  --museum-alarm: oklch(0.54 0.19 27);
+  --museum-water: oklch(0.60 0.11 235);
+  --museum-hot: oklch(0.68 0.15 48);
+  --museum-core: oklch(0.75 0.13 225);
+  --museum-coldcore: oklch(0.24 0.02 160);
+  --museum-link: oklch(0.50 0.14 240);
+  --museum-boron: oklch(0.46 0.16 300);
+  --museum-grass: oklch(0.89 0.04 145);
+  --museum-grass-alt: oklch(0.85 0.05 145);
+  --museum-lake: oklch(0.78 0.06 225);
+  --museum-shadow: 0 12px 32px oklch(0.22 0.02 160 / 0.12);
+  --radius: 0.375rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.129 0.042 264.695);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.208 0.042 265.755);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.704 0.04 256.788);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+/* Science-museum exhibit: inherited tokens bridge the preserved simulator. */
+.museum {
+  --background: var(--museum-paper); --foreground: var(--museum-ink);
+  --card: var(--museum-surface); --card-foreground: var(--museum-ink);
+  --primary: var(--museum-teal); --primary-foreground: var(--museum-surface);
+  --secondary: var(--museum-soft); --secondary-foreground: var(--museum-ink);
+  --muted: var(--museum-soft); --muted-foreground: var(--museum-dim);
+  --accent: var(--museum-teal); --accent-foreground: var(--museum-surface);
+  --border: var(--museum-line); --input: var(--museum-line); --ring: var(--museum-teal);
+  --destructive: var(--museum-alarm); --destructive-foreground: var(--museum-surface);
+  --bg: var(--museum-paper); --bg-raised: var(--museum-soft); --bg-sunken: var(--museum-sunk);
+  --ink-mid: color-mix(in oklch, var(--museum-ink) 78%, var(--museum-paper));
+  --steam: color-mix(in oklch, var(--museum-line) 70%, var(--museum-water));
+  --accent: var(--museum-teal); --accent-fg: var(--museum-surface);
+  --page: var(--museum-paper); --ground: var(--museum-paper);
+  --panel: var(--museum-soft); --panel2: var(--museum-soft);
+  --line: var(--museum-line); --ink: var(--museum-ink); --dim: var(--museum-dim);
+  --page-ink: var(--museum-ink); --page-dim: var(--museum-dim); --page-line: var(--museum-line);
+  --amber: var(--museum-teal); --amber-ink: var(--museum-teal); --accent-ink: var(--museum-teal);
+  --green: var(--museum-success); --warn: var(--museum-caution); --red: var(--museum-alarm);
+  --water: var(--museum-water); --hot: var(--museum-hot); --soft: var(--museum-soft);
+  --f-body: 'Barlow', sans-serif; --f-disp: 'Barlow Condensed', sans-serif;
+  --f-mono: 'IBM Plex Mono', monospace;
+  /* Type scale. Bumped up across the board so readings and instructions are easy to spot
+     from a distance; everything else on the page is sized from these. */
+  --fs-display: clamp(48px, 5.5vw, 76px);
+  --fs-heading: 22px;
+  --fs-body: 17px;
+  --fs-ui: 15px;
+  --fs-small: 14px;
+  --fs-xs: var(--fs-small); --fs-s: var(--fs-ui); --fs-m: var(--fs-body); --fs-l: var(--fs-heading); --fs-xl: var(--fs-heading);
+  background: var(--background); color: var(--foreground); font: var(--fs-body)/1.5 var(--f-body);
+  min-height: 100dvh; letter-spacing: 0;
+}
+.museum *, .museum *::before, .museum *::after { letter-spacing: 0; }
+html:has(.museum), body:has(.museum) { height: 100dvh; max-height: 100dvh; overflow: hidden; display: block; }
+.museum .app-container { height: 100dvh; max-height: 100dvh; overflow: hidden; max-width: none; padding: 12px 20px; gap: 10px; }
+.museum .app-header { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0 0 10px; gap: 16px; min-height: 44px; }
+.museum .brand h1 { font: 600 var(--fs-heading)/1.2 var(--f-disp); text-transform: none; }
+.museum .brand h1 small { display: inline; font: 400 var(--fs-small)/1.3 var(--f-body); margin-left: 8px; }
+.museum .header-right { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.museum .header-center { display: none; }
+.museum .mode-picker { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.museum .mode-environments[hidden] { display: none !important; }
+.museum .mode-toggle { background: var(--museum-soft); padding: 3px; border-radius: 6px; }
+.museum .opt, .museum .act, .museum .view-mode-btn, .museum .tab-btn { font: 500 var(--fs-ui)/1.3 var(--f-body); min-height: 30px; border-radius: 6px; box-shadow: none; border: none; text-transform: none; }
+.museum .opt, .museum .act { background: transparent; color: var(--museum-dim); }
+.museum button[aria-pressed='true'], .museum .active { background: var(--museum-teal); color: var(--museum-surface); }
+.museum .tab-btn, .museum .nav-btn { border-radius: 0; background: transparent; border-bottom: 2px solid transparent; }
+.museum .tab-btn.active, .museum .nav-btn.active { background: transparent; color: var(--museum-teal); border-bottom-color: var(--museum-teal); animation: none; }
+.museum .view-mode-btn.active { background: var(--museum-surface); color: var(--museum-ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+.museum .mission-hero { background: var(--museum-soft); border: 0; border-bottom: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; box-shadow: none; gap: 16px; }
+.museum .mission-primary { font: 600 22px/1.3 var(--f-body); text-transform: none; white-space: normal; overflow: visible; text-overflow: clip; }
+.museum .mission-sub { font: 400 18px/1.45 var(--f-body); white-space: normal; overflow: visible; text-overflow: clip; }
+.museum .mission-step-pill { background: transparent; color: var(--museum-teal); box-shadow: none; border-radius: 0; font: 600 var(--fs-ui)/1.3 var(--f-body); padding: 0; text-transform: none; }
+.museum .guided-step-label { font-size: var(--fs-ui); }
+/* Wider third column so the 2x2 dials have room for big readouts. */
+.museum .console-grid { grid-template-columns: minmax(0, 1fr) 270px 380px; gap: 16px; flex: 1; min-height: 0; height: auto; overflow: hidden; }
+.museum .col-mimic, .museum .col-desk, .museum .col-systems { min-height: 0; height: 100%; overflow: hidden; display: flex; flex-direction: column; }
+.museum .desk-card { flex: 1; min-height: 0; overflow-y: auto; }
+.museum .col-systems .tab-content { flex: 1; min-height: 0; overflow-y: auto; }
+/* Column 3: dials on top, the event log takes whatever height is left. */
+.museum .col-systems .dials-grid { flex: none; }
+.museum .col-systems .systems-panel { flex: 1; min-height: 0; }
+.museum .systems-mount { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 8px; overflow-y: auto; padding: 4px 2px 8px; }
+.museum .systems-mount[hidden] { display: none !important; }
+.museum .col-systems .panel-title { font: 600 var(--fs-ui)/1.3 var(--f-body); color: var(--museum-ink); padding: 4px 0 8px; border-bottom: 1px solid var(--line); flex: none; }
+.museum .col-systems .log-wrap { font-size: var(--fs-ui); line-height: 1.45; }
+.museum .fact-box { font-size: var(--fs-ui); line-height: 1.45; }
+.museum .fact-lab { display: block; margin-bottom: 4px; font: 700 var(--fs-small)/1.3 var(--f-body); text-transform: uppercase; color: var(--museum-teal); }
+/* Larger versions of the small fixed sizes from main.css. */
+.museum .tile { font-size: var(--fs-small); min-height: 34px; padding: 5px 4px; }
+.museum .log-entry { grid-template-columns: 56px 1fr; }
+.museum .scale { font-size: var(--fs-small); }
+.museum .txt { font-size: 14px; }
+.museum .tag { font-size: 16px; }
+.museum .big { font-size: 19px; }
+.museum .popout-tag { font-size: 13px; }
+.museum .readout #leverVal { font-size: 22px; }
+.museum .readout small { font-size: var(--fs-small); }
+.museum .mimic-box { border: 0; border-radius: 0; background: none; height: 100%; }
+.museum .canvas-wrap { background: var(--museum-paper); min-height: 0; flex: 1; }
+.museum .p3bar { background: none; border: 0; border-bottom: 1px solid var(--line); padding: 0 0 8px; gap: 4px; }
+.museum .p3only { display: flex; flex-wrap: wrap; gap: 4px; }
+.museum #p3hint { display: none; }
+.museum .toolbar-icon { width: 32px; min-width: 32px; display: inline-flex; justify-content: center; align-items: center; padding: 5px; }
+.museum .toolbar-icon svg { width: 16px; height: 16px; }
+.museum #btn2ndScreen, .museum #btnNewTab { display: none; }
+.museum .card { background: none; border: 0; border-radius: 0; }
+.museum .col-desk { min-width: 0; border-left: 1px solid var(--line); padding-left: 18px; }
+.museum .col-systems { min-width: 0; border-left: 1px solid var(--line); padding-left: 18px; gap: 12px; }
+.museum .dials-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.museum .dial { background: var(--museum-soft); border: none; border-radius: 8px; padding: 8px 6px 10px; min-width: 0; }
+/* Each dial scales to fill its cell, so the readout and tick numbers are never cut off. */
+.museum .dial svg { width: 100%; max-width: 220px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+.museum .dial .lab { font: 600 var(--fs-ui)/1.3 var(--f-body); color: var(--museum-ink); text-transform: none; text-align: center; margin-top: 4px; }
+/* The value bar's position is written into its x/y attributes by ui.js, which also handles the
+   easing. Keep CSS transforms and transitions off it so nothing can shift it. */
+.museum .dial .dial-bar, .museum .dial .dial-bar-halo, .museum .dial .dial-target { transform: none; transition: none; }
+.museum .diag { font-size: var(--fs-small); }
+.museum .leverbox-outer { min-height: 195px; flex: 1; }
+.museum .leverbox-outer { padding: 8px 10px 6px; border-radius: 10px; }
+.museum .leverbox-outer > .lab { font-size: 15px; font-weight: 600; color: var(--museum-ink); }
+.museum .leverbox { max-width: 150px; min-height: 240px; grid-template-columns: 64px 1fr; column-gap: 8px; }
+.museum .scale { font-size: 12px; color: var(--museum-dim); overflow: visible; }
+.museum .scale i { right: 2px; }
+.museum .lever .track { width: 18px; margin-left: -9px; background: var(--museum-sunk); border: 1px solid var(--museum-line); border-radius: 9px; box-shadow: inset 0 2px 5px oklch(0.22 0.02 160 / 0.10); }
+.museum .lever .ticks { background: repeating-linear-gradient(to bottom, transparent 0 calc(10% - 1px), var(--museum-line) calc(10% - 1px) 10%); }
+.museum .lever .rodact { width: 8px; margin-left: -4px; background: var(--museum-teal); border-radius: 4px; }
+.museum .lever .knob { width: 62px; height: 34px; margin: 0 0 -17px -31px; border: 2px solid var(--museum-surface); border-radius: 8px; background: var(--museum-teal); box-shadow: 0 4px 10px oklch(0.22 0.02 160 / 0.22), 0 0 0 2px var(--museum-teal); font-size: 15px; color: var(--museum-surface); }
+.museum .lever .knob::before { left: 7px; right: 7px; height: 3px; background: var(--museum-surface); box-shadow: none; }
+.museum .leverbox-outer.guided-required { outline: 2px solid var(--museum-caution) !important; outline-offset: 3px; box-shadow: 0 0 0 3px oklch(0.82 0.165 92 / 0.24) !important; animation: none !important; }
+.museum #start { width: 76px; height: 76px; box-shadow: none; background: var(--museum-teal); color: var(--museum-surface); border: none; font: 500 var(--fs-ui)/1.2 var(--f-body); text-transform: none; animation: none; }
+.museum #start.run { background: var(--museum-soft); color: var(--museum-ink); }
+.museum #start.again { background: var(--museum-teal); color: var(--museum-surface); }
+.museum .action-pointer { display: none !important; box-shadow: none; background: var(--museum-teal); font: 500 var(--fs-small)/1.3 var(--f-body); text-transform: none; animation: none; }
+.museum .grp-collapsible { border: 0; border-bottom: 1px solid var(--line); background: none; border-radius: 0; padding: 4px 0; margin: 0; }
+.museum .grp-collapsible.collapsed .grp-header { border: 0; background: none; }
+.museum .grp-title { font: 500 var(--fs-ui)/1.3 var(--f-body); text-transform: none; color: var(--museum-ink); }
+.museum .grp-title-wrap { min-width: 0; }
+.museum .grp-collapsible.guided-priority .grp-header { background: var(--museum-soft); }
+.museum .grp-header { min-height: 36px; background: none; border: 0; font-size: var(--fs-ui); }
+.museum .grp-body { padding: 8px 4px; }
+.museum .grp-badge { font: 500 var(--fs-small)/1.3 var(--f-body); border: none; background: transparent; }
+.museum .systems-topbar, .museum .tab-bar { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.museum .ann.on.red, .museum .ann.on.warn { animation: exhibit-alarm 0.9s infinite; }
+.museum .tab-content { background: none; }
+.museum .result { display: none; }
+.museum .detail-app { background: var(--museum-paper); height: 100dvh; max-height: 100dvh; overflow: hidden; }
+.museum .detail-content { flex: 1; min-height: 0; overflow: hidden; }
+.museum .detail-header, .museum .vbar { background: transparent; border-color: var(--line); }
+
+/* Subtle interactive states */
+.museum .opt, .museum .act, .museum .view-mode-btn, .museum .tab-btn, .museum .nav-btn, .museum .screen-action-btn {
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.museum .opt:hover:not(:disabled), .museum .act:hover:not(:disabled), .museum .view-mode-btn:hover:not(:disabled),
+.museum .screen-action-btn:hover:not(:disabled) {
+  background: rgba(26, 26, 24, 0.06);
+  color: var(--museum-ink);
+}
+.museum .opt[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--museum-teal);
+  color: var(--museum-surface);
+  filter: brightness(0.92);
+}
+.museum .tab-btn:hover:not(:disabled), .museum .nav-btn:hover:not(:disabled) {
+  color: var(--museum-ink);
+}
+.museum .opt:focus-visible, .museum .act:focus-visible, .museum .view-mode-btn:focus-visible,
+.museum .tab-btn:focus-visible, .museum .nav-btn:focus-visible, .museum .screen-action-btn:focus-visible {
+  outline: 2px solid var(--museum-teal);
+  outline-offset: 2px;
+}
+.museum .dial, .museum .scenario-item, .museum .grp-header {
+  transition: background-color 0.16s ease;
+}
+.museum #mimic .schem-sub { cursor: pointer; transition: filter 0.16s ease, opacity 0.16s ease; }
+.museum #mimic .schem-sub:hover { filter: drop-shadow(0 0 6px color-mix(in oklch, var(--museum-teal) 45%, transparent)); }
+.museum .status-dot:not(.disconnected) { animation: museum-live-dot 2s ease-in-out infinite; }
+.museum .subpart-bar { background: transparent; }
+.museum .intro-modal-wrap { background: color-mix(in oklch, var(--museum-ink) 25%, transparent); }
+.museum .intro { background: var(--museum-surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--museum-shadow); }
+.museum .score-badge { background: none; border: 0; font-size: var(--fs-ui); }
+.museum .chip { font-size: var(--fs-small); padding: 3px 8px; border-radius: 6px; border: none; }
+.museum .pro-ann-panel, .museum .mini-annunciator-panel { background: none; }
+.museum .museum-tools { display: flex; gap: 4px; }
+.museum .museum-tools button[aria-label="Scenarios"] { display: none; }
+/* Startup tour: passive viewing only. Operator guidance and duplicate stage labels stay hidden. */
+.museum[data-demo] .stages,
+.museum[data-demo] .guide-card,
+.museum[data-demo] .action-pointer,
+.museum[data-demo] .fast-heat-btn,
+.museum[data-demo] .guided-progress-row,
+.museum[data-demo] .mission-directive-wrap .mission-step-pill,
+.museum[data-demo] .mission-directive-wrap .guided-progress-row,
+.museum[data-demo] .mission-primary,
+.museum[data-demo] .mission-sub,
+.museum[data-demo] .mission-step-pill,
+.museum[data-demo] .mission-mode-toggle,
+.museum[data-demo] .mission-directive-wrap { display: none !important; }
+.museum[data-demo] .guided-required {
+  outline: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+.museum[data-demo] .mission-hero[data-guide-active] .mission-directive-wrap { display: none; }
+.museum[data-demo] .mission-hero { display: none !important; }
+.museum[data-demo] .museum-tools,
+.museum[data-demo] .museum-mode-switch { display: none !important; }
+.museum[data-demo] .mission-hero,
+.museum[data-demo] .museum-legend { display: none !important; }
+.museum[data-demo] .console-grid {
+  grid-template-columns: minmax(0, 1fr) 270px 380px !important;
+}
+.museum[data-demo] .col-mimic { padding-right: 8px; }
+.museum[data-demo] .mission-hero:has(.demo-tour) { display: flex !important; height: 188px; min-height: 188px; max-height: 188px; padding: 10px 14px; }
+.museum[data-demo] .mission-hero:has(.demo-tour) > *:not(.demo-tour) { display: none !important; }
+.museum[data-demo] .demo-steps,
+.museum[data-demo] #pMode,
+.museum[data-demo] #p3only,
+.museum[data-demo] .museum-hud { display: none !important; }
+.museum[data-demo] #p3c { pointer-events: auto !important; cursor: grab; }
+.museum[data-demo] .museum-hud { top: 12px; }
+.museum[data-demo] .museum-legend { display: none; }
+.museum[data-demo] #mimic .txt,
+.museum[data-demo] #mimic .tag,
+.museum[data-demo] #mimic .big,
+.museum[data-demo] #mimic #tSteam,
+.museum[data-demo] #mimic #tCore,
+.museum[data-demo] #mimic #tLvl,
+.museum[data-demo] #mimic #tPool,
+.museum[data-demo] #mimic #tIC { display: none !important; }
+.museum[data-demo] .demo-tour {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  z-index: 18;
+  width: 100%;
+  height: 166px;
+  min-height: 166px;
+  max-height: 166px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--museum-line);
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--museum-surface) 96%, transparent);
+  box-shadow: 0 12px 32px oklch(0.22 0.02 160 / 0.18);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+.museum[data-demo] .demo-tour-content { min-height: 118px; display: flex; flex-direction: column; justify-content: flex-start; }
+.museum[data-demo] .demo-tour-step { display: block; margin-bottom: 6px; font: 800 14px var(--f-mono); color: var(--museum-teal); }
+.museum[data-demo] .demo-tour h2 { margin: 0 0 8px; font: 800 30px/1.1 var(--f-disp); }
+.museum[data-demo] .demo-tour p {
+  margin: 0;
+  max-width: 760px;
+  min-height: 58px;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.museum[data-demo] .demo-tour-actions { display: flex; gap: 8px; }
+.museum[data-demo] .demo-tour-actions button { min-height: 44px; padding: 0 16px; font-size: 18px; font-weight: 700; }
+.startup-intro-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: auto;
+  background: linear-gradient(180deg, transparent 40%, color-mix(in oklch, var(--museum-ink) 28%, transparent));
+}
+.startup-intro-actions {
+  position: absolute;
+  left: auto;
+  right: 18px;
+  bottom: 14px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  z-index: 72;
+}
+.startup-intro-actions button {
+  height: 42px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 6px;
+  font: 800 17px/1 var(--f-body);
+  box-shadow: 0 8px 18px oklch(0.22 0.02 160 / 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.startup-intro-actions button:nth-child(2)::after {
+  content: "";
+  width: 1px;
+}
+.startup-intro-actions button:nth-child(2) {
+  min-width: 72px;
+  background: var(--museum-surface);
+  color: var(--museum-ink);
+  border: 1px solid var(--museum-line);
+  opacity: 1;
+}
+.startup-intro-actions button:first-child {
+  background: color-mix(in oklch, var(--museum-ink) 82%, white);
+  color: var(--museum-surface);
+}
+.startup-intro-actions button:last-child {
+  background: var(--museum-success);
+  color: var(--museum-surface);
+}
+.startup-intro-actions button:disabled {
+  opacity: 0.75;
+  box-shadow: none;
+  visibility: visible;
+}
+.startup-intro-panel {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 3%;
+  max-height: 34%;
+  overflow-y: auto;
+  padding: 28px 32px;
+  border: 1px solid color-mix(in oklch, var(--museum-surface) 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--museum-ink) 92%, transparent);
+  color: var(--museum-surface);
+  box-shadow: 0 18px 50px oklch(0.22 0.02 160 / 0.30);
+}
+.startup-intro-panel h2 {
+  margin: 0 0 10px;
+  text-align: center;
+  font: 800 38px/1.1 var(--f-disp);
+}
+.startup-intro-panel p {
+  max-width: 900px;
+  margin: 0 auto;
+  padding-bottom: 54px;
+  font-size: 21px;
+  line-height: 1.45;
+}
+.museum:has(.startup-intro-tour) #p3c {
+  transform: translateY(-8%);
+  height: 92% !important;
+}
+/* Watch startup / Take the controls: first item in the header row, i.e. left of Basic / Advanced / Free play. */
+.museum .museum-mode-switch { order: -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.museum .demo-steps { display: flex; gap: 4px; }
+.museum .demo-steps button { width: 32px; height: 32px; min-height: 32px; padding: 0; justify-content: center; border-radius: 999px; font-weight: 800; }
+.museum .museum-hud { position: absolute; top: 20px; left: 16px; z-index: 1; display: grid; grid-template-columns: repeat(3, auto); gap: 18px; padding: 12px 16px; background: color-mix(in oklch, var(--museum-surface) 91%, transparent); border: 1px solid var(--line); border-radius: 10px; backdrop-filter: blur(8px); pointer-events: none; }
+.museum .museum-hud span { display: block; font-size: var(--fs-small); color: var(--museum-dim); margin-bottom: 4px; }
+.museum .museum-hud b { font: 500 var(--fs-ui) var(--f-mono); font-variant-numeric: tabular-nums; }
+.museum .canvas-wrap[data-plant-mode='2d'] .museum-hud { top: 12px; right: 12px; left: auto; gap: 12px; padding: 9px 12px; }
+.museum .canvas-wrap[data-plant-mode='2d'] #p3L,
+.museum .canvas-wrap[data-plant-mode='2d'] #p3R,
+.museum .canvas-wrap[data-plant-mode='2d'] #p3Reset,
+.museum .canvas-wrap[data-plant-mode='2d'] #p3ZoomIn,
+.museum .canvas-wrap[data-plant-mode='2d'] #p3ZoomOut,
+.museum .canvas-wrap[data-plant-mode='2d'] #p3Lab,
+.museum .canvas-wrap[data-plant-mode='2d'] #p3Focus { display: none; }
+.museum .canvas-wrap[data-plant-mode='2d'] .museum-legend { display: none; }
+.museum .canvas-wrap[data-plant-mode='2d'] #tSteam { display: none; }
+.museum .canvas-wrap[data-plant-mode='2d'] #tIC { display: none; }
+.museum #mimic .schem-sub.guided-target { animation: guidedTargetPulse 0.85s steps(2, end) infinite; }
+.museum #mimic .tag { font-size: 12px; }
+@keyframes guidedTargetPulse {
+  0%, 100% { filter: drop-shadow(0 0 4px #ffb000) drop-shadow(0 0 10px rgba(255, 176, 0, 0.72)); }
+  50% { filter: drop-shadow(0 0 8px #ffb000) drop-shadow(0 0 22px #ffb000); }
+}
+/* Advanced Free Play: red "look here" glow on the affected part. No instruction attached. */
+.museum #mimic .schem-sub.warn-target { animation: warnTargetPulse 1s ease-in-out infinite; }
+@keyframes warnTargetPulse {
+  0%, 100% { filter: drop-shadow(0 0 4px #d63c2d) drop-shadow(0 0 10px rgba(214, 60, 45, 0.6)); }
+  50% { filter: drop-shadow(0 0 8px #d63c2d) drop-shadow(0 0 20px #d63c2d); }
+}
+
+/* Instruction card: normally anchors to the plant view; guided steps replace the top mission banner. */
+.museum .guide-card { position: absolute; left: 12px; bottom: 12px; z-index: 14; width: min(420px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.museum .guide-card[hidden] { display: none; }
+.museum .mission-hero[data-guide-active] .mission-directive-wrap { display: none; }
+.museum .mission-hero[data-guide-active] .guide-card { position: relative; inset: auto; z-index: auto; width: auto; max-width: none; flex: 1 1 auto; min-width: 0; pointer-events: auto; }
+.museum .mission-hero[data-guide-active] .mission-mode-toggle {
+  box-sizing: border-box;
+  width: 360px;
+  min-width: 360px;
+  max-width: 360px;
+  height: 152px;
+  padding: 8px;
+  align-self: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.museum .fast-actions { position: absolute; display: flex; align-items: center; gap: 8px; white-space: nowrap; right: 100%; top: 50%; transform: translateY(-50%); margin-right: 10px; }
+.museum .mission-hero[data-guide-active] .fast-actions { right: 0; top: auto; bottom: 100%; transform: none; margin: 0 0 8px; }
+.museum .mission-hero[data-guide-active] .guide-body { padding: 10px 14px; box-shadow: none; animation: none; }
+.museum .mission-hero[data-guide-active] .guide-meta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.museum .mission-hero[data-guide-active] {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  column-gap: 16px;
+  align-items: center;
+  min-height: 184px;
+  height: 184px;
+  max-height: 184px;
+  padding: 8px 12px;
+  overflow: hidden;
+}
+.museum .mission-hero[data-guide-active] .guide-card {
+  box-sizing: border-box;
+  height: 168px;
+  min-height: 168px;
+  max-height: 168px;
+  gap: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.museum .mission-hero[data-guide-active] .guide-body {
+  box-sizing: border-box;
+  height: 168px;
+  min-height: 168px;
+  max-height: 168px;
+  display: grid;
+  grid-template-rows: 28px 46px 42px 34px;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2px;
+  padding: 6px 12px;
+  overflow: hidden;
+}
+.museum .mission-hero[data-guide-active] .guide-head {
+  height: 28px;
+  min-height: 28px;
+  margin: 0;
+  align-self: start;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.museum .mission-hero[data-guide-active] .guide-head b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.museum .mission-hero[data-guide-active] .guide-do { height: 46px; min-height: 46px; max-height: 46px; margin: 0; overflow: hidden; white-space: normal; text-overflow: clip; font-size: 24px; line-height: 26px; font-weight: 800; }
+.museum .mission-hero[data-guide-active] .guide-meta {
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-self: start;
+  align-items: start;
+  column-gap: 12px;
+  overflow: hidden;
+}
+.museum .mission-hero[data-guide-active] .guide-head b { font-size: 24px; font-weight: 800; }
+.museum .mission-hero[data-guide-active] .guide-step { font-size: 15px; font-weight: 800; }
+.museum .mission-hero[data-guide-active] .guide-meta { font-size: 17px; line-height: 20px; font-weight: 600; }
+.museum .mission-hero[data-guide-active] .guide-meta li {
+  box-sizing: border-box;
+  height: 42px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-rows: 34px;
+  align-items: start;
+  line-height: 17px;
+  overflow: hidden;
+}
+.museum .mission-hero[data-guide-active] .guide-meta li span {
+  min-width: 0;
+  max-height: 34px;
+  line-height: 17px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.museum .mission-hero[data-guide-active] .guide-meta b { font-size: 15px; font-weight: 800; }
+.museum .mission-hero[data-guide-active] .guide-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  height: 34px;
+  margin: 0;
+  align-self: end;
+}
+.museum .mission-hero[data-guide-active] .guide-step-button {
+  height: 34px;
+  min-height: 34px;
+  padding: 3px 7px;
+  font-size: 15px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.museum .guide-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.museum .guide-step-button { min-width: 0; height: 32px; padding: 4px 6px; border: 1px solid var(--museum-line); border-radius: 6px; background: var(--museum-surface); color: var(--museum-dim); font: 700 12px/1.15 var(--f-body); }
+.museum .guide-step-button.active { background: var(--museum-teal); color: var(--museum-surface); border-color: var(--museum-teal); }
+.museum .guide-body { pointer-events: auto; background: var(--museum-surface); color: var(--museum-ink); border: 1px solid var(--line); border-left: 5px solid #ffb000; border-radius: 10px; padding: 12px 14px; box-shadow: 0 8px 24px oklch(0.22 0.02 160 / 0.18), 0 0 0 3px rgba(255, 176, 0, 0.25); animation: guideGlow 1.6s ease-in-out infinite alternate; }
+.museum .mission-hero[data-guide-status="online"] .guide-body,
+.museum .mission-hero[data-guide-status="safe"] .guide-body { background: #e4f5e9; border: 3px solid #14783e; }
+.museum .mission-hero[data-guide-status="scram"] .guide-body { background: #fff0ed; border: 3px solid #b42318; }
+.museum .mission-hero[data-guide-status="scram"] .guide-step { background: #b42318; }
+.museum .mission-hero[data-guide-status="scram"] .guide-head b { color: #a51d15; }
+.museum .guide-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.museum .guide-step { font: 700 11px var(--f-mono); letter-spacing: 0.06em; color: var(--museum-surface); background: var(--museum-teal); border-radius: 4px; padding: 2px 7px; }
+.museum .guide-head b { font: 600 17px/1.2 var(--f-disp); }
+.museum .guide-do { margin: 0 0 6px; font: 500 14px/1.4 var(--f-body); }
+.museum .guide-meta { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font: 400 12.5px/1.35 var(--f-body); color: var(--museum-dim); }
+.museum .guide-meta b { display: inline-block; min-width: 46px; color: var(--museum-teal); font: 700 11px var(--f-mono); text-transform: uppercase; }
+/* Basic Free Play: short prompt at the top-left so it never sits on the bottom-left recovery panel. */
+.museum .guide-card.compact { top: 12px; bottom: auto; }
+.museum .guide-card.compact .guide-body { padding: 9px 12px; }
+.museum .guide-card.compact .guide-do { margin: 0; }
+.museum .guide-toast, .museum .guide-warn { pointer-events: none; border-radius: 8px; padding: 7px 12px; font: 600 13px/1.3 var(--f-body); box-shadow: 0 4px 14px oklch(0.22 0.02 160 / 0.16); }
+.museum .guide-notification {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 100;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--museum-surface);
+  color: var(--museum-ink);
+  border: 1px solid var(--museum-line);
+  box-shadow: 0 10px 28px oklch(0.22 0.02 160 / 0.22);
+  font: 700 14px/1.35 var(--f-body);
+  text-align: center;
+  pointer-events: none;
+}
+.museum .guide-notification.success { background: var(--museum-success); color: var(--museum-surface); border-color: var(--museum-success); }
+.museum .guide-notification.warning { background: var(--museum-alarm); color: var(--museum-surface); border-color: var(--museum-alarm); }
+.museum .guide-notification[hidden] { display: none; }
+.museum .guide-toast { background: var(--museum-success); color: var(--museum-surface); }
+.museum .guide-warn { background: var(--museum-alarm); color: var(--museum-surface); }
+.museum .guide-toast[hidden], .museum .guide-warn[hidden] { display: none; }
+@keyframes guideGlow { from { box-shadow: 0 8px 24px oklch(0.22 0.02 160 / 0.18), 0 0 0 2px rgba(255, 176, 0, 0.2); } to { box-shadow: 0 8px 24px oklch(0.22 0.02 160 / 0.18), 0 0 0 5px rgba(255, 176, 0, 0.45); } }
+@media (max-width: 720px) {
+  .museum .guide-card { left: 6px; right: 6px; bottom: 6px; width: auto; }
+}
+.museum .museum-legend { position: absolute; bottom: 18px; left: 18px; display: flex; flex-wrap: wrap; gap: 16px; color: var(--museum-dim); font-size: var(--fs-small); pointer-events: none; }
+.museum .museum-legend i { display: inline-block; width: 14px; height: 3px; background: var(--museum-water); margin-right: 6px; vertical-align: middle; }
+.museum .museum-legend .legend-hot { background: var(--museum-hot); }
+.museum .museum-legend .legend-grid { background: var(--museum-success); }
+.museum .museum-welcome { position: fixed; inset: 0; z-index: 60; background: var(--museum-paper); overflow: auto; }
+.museum .museum-welcome canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.museum .welcome-header { position: relative; display: flex; justify-content: space-between; align-items: center; margin: 2.2% 5% 0; padding: 0 0 1.2%; border-bottom: 1px solid var(--line); gap: 1.5%; }
+/* Landing page. Sized well above the control-room text so it reads from across the room. */
+.museum .welcome-wordmark { font: 600 28px var(--f-disp); }
+.museum .welcome-wordmark svg { width: 28px; height: 28px; }
+.museum .welcome-content { position: relative; margin: 6% 5% 0; width: min(46%, 42rem); max-width: 100%; }
+.museum .welcome-content h1 { white-space: normal; font: 600 clamp(80px, 9vw, 136px)/0.95 var(--f-disp); text-transform: none; color: var(--museum-ink); margin: 0; }
+.museum .welcome-content h2 { font: 500 clamp(28px, 2.4vw, 38px)/1.25 var(--f-body); margin: 3.2% 0 2%; color: var(--museum-ink); }
+.museum .welcome-content p { color: var(--museum-dim); line-height: 1.5; font-size: clamp(20px, 1.5vw, 24px); max-width: 540px; margin-bottom: 4.5%; }
+.museum .welcome-actions { display: flex; flex-wrap: wrap; gap: 2.2%; align-items: center; margin-top: 3.2%; }
+.museum .welcome-actions button { min-height: clamp(3rem, 6vh, 3.6rem); padding: 0 2.2%; font-size: clamp(1rem, 1.3vw, 1.25rem); font-weight: 600; border-radius: 0.6rem; }
+.museum .welcome-specs { position: relative; margin: 2% 5% 0; font: 500 clamp(16px, 1.4vw, 22px)/1.5 var(--f-body); color: var(--museum-dim); }
+.museum .welcome-footer { position: relative; margin: 1.6% 5% 0; display: flex; justify-content: space-between; gap: 1.2%; align-items: center; padding: 1.2% 0; border-top: 1px solid var(--line); color: var(--museum-dim); font-size: clamp(14px, 1vw, 17px); }
+.museum .exhibit-backdrop { position: fixed; inset: 0; background: color-mix(in oklch, var(--museum-ink) 28%, transparent); backdrop-filter: blur(5px); z-index: 70; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.museum .exhibit-dialog { background: var(--museum-surface); color: var(--museum-ink); width: min(660px, 100%); max-height: 88dvh; overflow-y: auto; padding: 28px; border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--museum-shadow); }
+.museum .dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+.museum .dialog-header h2 { font: 600 28px var(--f-disp); margin: 0; }
+.museum .controls-deck { background: none; border: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+.museum .knob { background: var(--museum-teal); border: 1px solid var(--museum-teal); box-shadow: none; color: var(--museum-surface); }
+.museum .knob::before { background: var(--museum-surface); box-shadow: none; opacity: 0.3; }
+.museum #start.confirm { background: var(--museum-caution); border-color: var(--museum-caution); }
+.museum .bar { grid-template-columns: 74px minmax(0, 1fr) 78px; font-size: var(--fs-small); }
+.museum .bar .lab { font-size: var(--fs-small); }
+.museum .bar b { overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-small); }
+.museum .challenge-strip { position: absolute; bottom: 52px; left: 16px; right: 16px; z-index: 2; }
+.museum .scale i { font-size: var(--fs-small); }
+.museum .group-status-badge { color: var(--museum-teal); }
+.museum .scenario-list { display: grid; gap: 12px; }
+.museum .scenario-item { border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+.museum .scenario-item h3 { margin: 0 0 8px; font: 600 20px var(--f-disp); }
+.museum .scenario-item p, .museum .help-item p { font-size: 14px; color: var(--museum-dim); line-height: 1.5; margin: 0; }
+.museum .scenario-item span { display: block; font: 10px var(--f-mono); color: var(--museum-teal); margin-bottom: 8px; }
+.museum .help-list { display: grid; gap: 20px; }
+.museum .help-item { display: grid; grid-template-columns: 34px 1fr; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+.museum .help-item svg { color: var(--museum-teal); }
+.museum .help-item h3 { margin: 0 0 5px; font-size: 16px; }
+.museum .help-item a { display: inline-flex; gap: 5px; align-items: center; color: var(--museum-teal); margin-top: 7px; font-size: 13px; }
+.museum .debrief-grade { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 20px; }
+.museum .debrief-grade strong { font: 600 78px/1 var(--f-disp); color: var(--museum-teal); }
+.museum .debrief-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0; }
+.museum .debrief-stats b { display: block; font: 500 23px var(--f-mono); }
+.museum .debrief-stats span { color: var(--museum-dim); font-size: 12px; }
+.museum .decision-timeline { padding: 0; list-style: none; max-height: 210px; overflow-y: auto; }
+.museum .decision-timeline li { display: grid; grid-template-columns: 50px 1fr; gap: 12px; font-size: 13px; line-height: 1.4; border-left: 2px solid var(--line); padding: 9px 12px; }
+.museum .decision-timeline time { font: 11px var(--f-mono); color: var(--museum-dim); }
+.museum .dialog-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+.museum .emergency-edge { position: fixed; inset: 0; pointer-events: none; z-index: 55; box-shadow: inset 0 0 0 4px var(--museum-alarm), inset 0 0 60px color-mix(in oklch, var(--museum-alarm) 18%, transparent); }
+.museum .challenge-strip { background: var(--museum-soft); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 10px 18px; font-size: 13px; }
+.museum .mini-annunciator-panel, .museum .desk-bars { border: 0; background: none; }
+.museum .systems-topbar .lab { font-size: 13px; }
+.museum #btnExpandAll, .museum #btnCollapseAll { font-size: 10px; padding: 3px 5px; }
+.museum .mission-step-pill { background: var(--museum-teal); box-shadow: none; }
+.museum .col-desk .desk-card { min-height: 0; }
+.museum .welcome-actions button { box-shadow: none; }
+.museum .challenge-strip b { color: var(--museum-teal); }
+.museum .challenge-strip time { margin-left: auto; font-family: var(--f-mono); white-space: nowrap; }
+@keyframes exhibit-pulse { 50% { box-shadow: 0 0 0 7px color-mix(in oklch, var(--museum-success) 15%, transparent); } }
+@keyframes exhibit-alarm { 50% { opacity: 0.45; } }
+@keyframes museum-subsys-flash {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in oklch, var(--museum-teal) 40%, transparent); }
+  50% { opacity: 0.72; box-shadow: 0 0 0 4px color-mix(in oklch, var(--museum-teal) 15%, transparent); }
+}
+@keyframes museum-live-dot {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--museum-success) 55%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in oklch, var(--museum-success) 0%, transparent); }
+}
+@media (min-width: 1600px) { .museum .console-grid { grid-template-columns: minmax(0, 1fr) 300px 440px; } }
+@media (max-width: 1150px) {
+  .museum .app-container { height: auto; min-height: 100dvh; }
+  .museum .console-grid { grid-template-columns: minmax(0, 1fr) 270px; }
+  .museum .col-systems { grid-column: 1 / -1; height: auto; min-height: 380px; border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; }
+  .museum .col-systems .systems-panel { min-height: 300px; }
+  .museum .col-mimic { min-height: 640px; }
+  .museum .app-header { flex-wrap: wrap; }
+  .museum .welcome-content h1 { font-size: 92px; }
+}
+@media (max-width: 680px) {
+  .museum .fast-actions, .museum .mission-hero[data-guide-active] .fast-actions { position: static; transform: none; margin: 0 8px 0 0; }
+  .museum .app-container { padding: 14px; gap: 12px; }
+  .museum .app-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .museum .brand h1 { font-size: 28px; }
+  .museum .brand h1 small { white-space: normal; }
+  .museum .header-center { display: none; }
+  .museum .header-right { justify-content: space-between; }
+  .museum .mission-hero { padding: 12px; display: block; }
+  .museum .mission-directive-wrap { gap: 10px; }
+  .museum .mission-texts { min-width: 0; }
+  .museum .mission-primary { font-size: 17px; white-space: normal; overflow: visible; text-overflow: clip; }
+  .museum .mission-sub { white-space: normal; overflow: visible; text-overflow: clip; }
+  .museum .mission-mode-toggle { margin-top: 12px; flex-wrap: wrap; }
+  .museum .console-grid { display: flex; flex-direction: column; gap: 18px; }
+  .museum .col-mimic { height: 410px; min-height: 410px; }
+  .museum .canvas-wrap { min-height: 310px; }
+  .museum .col-desk { border-left: 0; padding: 0; height: auto; }
+  .museum .dials-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .museum .leverbox-outer { height: 230px; }
+  .museum .col-systems { height: auto; }
+  .museum .museum-hud { left: 5px; top: 10px; gap: 12px; padding: 10px; }
+  .museum .canvas-wrap[data-plant-mode='2d'] .museum-hud { top: 6px; right: 6px; left: auto; gap: 5px; padding: 6px 8px; }
+  .museum .museum-hud b { font-size: 12px; }
+  .museum .museum-legend { bottom: 8px; left: 6px; gap: 10px; }
+  .museum .museum-welcome { min-height: 730px; }
+  .museum .welcome-header { margin: 22px 6%; align-items: start; }
+  .museum .welcome-category { max-width: 120px; text-align: right; line-height: 1.5; }
+  .museum .welcome-content { width: auto; max-width: none; margin: 6% 6% 0; }
+  .museum .welcome-content h1 { font-size: 72px; }
+  .museum .welcome-content h2 { font-size: 26px; margin-top: 14px; }
+  .museum .welcome-content p:not(.exhibit-eyebrow) { font-size: 18px; margin-bottom: 20px; max-width: none; }
+  .museum .exhibit-eyebrow { margin-bottom: 12px; }
+  .museum .welcome-actions button { min-height: 3rem; font-size: 18px; padding: 0 4%; }
+  .museum .welcome-specs { margin: 3% 6% 0; font-size: 17px; }
+  .museum .welcome-specs b { font-size: 19px; }
+  .museum .welcome-specs span { font-size: 16px; }
+  .museum .welcome-footer { margin: 2% 6% 0; font-size: 14px; padding: 2% 0; }
+  .museum .exhibit-dialog { padding: 20px; }
+  .museum .scenario-item { grid-template-columns: 1fr; }
+  .museum .challenge-strip { flex-wrap: wrap; bottom: 30px; padding: 10px; gap: 5px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .museum *, .museum *::before, .museum *::after { animation: none !important; transition: none !important; }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+.welcome-experience { display: grid; gap: 3.2%; margin: 3.6% 0 2.8%; max-width: 100%; }
+.welcome-choice-group { display: flex; align-items: center; gap: 3%; flex-wrap: wrap; }
+.welcome-choice-group > span { width: 100%; color: var(--museum-dim); font: 700 clamp(12px, 0.9vw, 14px)/1.4 var(--f-body); letter-spacing: .12em; }
+.welcome-choice-group button { min-height: clamp(2.9rem, 4.6vh, 3.4rem); padding: 0 3.8%; font-size: clamp(1.05rem, 1.65vw, 1.65rem); font-weight: 600; }
+.welcome-environment { animation: chooseEnvironmentIn .2s ease-out; }
+.welcome-experience-note { margin: 1.4% 0 0 !important; font-size: clamp(1rem, 1.2vw, 1.2rem) !important; line-height: 1.45; }
+@keyframes chooseEnvironmentIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.guided-required { outline: 3px solid #ffb000 !important; outline-offset: 3px; box-shadow: 0 0 0 2px #15333b, 0 0 18px 7px rgba(255, 176, 0, 0.85) !important; animation: recovery-glow 0.75s ease-in-out infinite alternate; position: relative; z-index: 2; }
+.museum .mission-mode-toggle .guided-required {
+  box-sizing: border-box;
+  outline: 2px solid #ffb000 !important;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 1px #15333b, inset 0 0 8px rgba(255, 176, 0, 0.28) !important;
+  animation: none !important;
+}
+.museum .mission-mode-toggle .view-mode-btn {
+  box-sizing: border-box;
+  max-height: 44px;
+}
+.museum .mission-mode-toggle .fast-heat-btn {
+  box-sizing: border-box;
+  width: 100px;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  margin: 0;
+  padding: 4px 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: clip;
+  text-align: center;
+  font-size: 14px;
+  line-height: 16px;
+}
+.museum #start.guided-required { animation: recovery-glow 0.75s ease-in-out infinite alternate !important; }
+.museum .sub-ins-controls .guided-required { border-radius: 6px; }
+@keyframes recovery-glow { from { box-shadow: 0 0 0 2px #15333b, 0 0 12px 4px rgba(255, 176, 0, 0.62); } to { box-shadow: 0 0 0 2px #15333b, 0 0 24px 9px rgba(255, 176, 0, 1); } }
