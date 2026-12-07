@@ -1,3 +1,5 @@
+// Small standalone HTML fallback for server-side failures.
+// Keeping it inline means we can still return a readable page even if the React app fails.
 export function renderErrorPage(): string {
   return `<!doctype html>
 <html lang="en">
@@ -19,7 +21,7 @@ export function renderErrorPage(): string {
   <body>
     <div class="card">
       <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
+      <p>Something went wrong. You can refresh the page or go back home.</p>
       <div class="actions">
         <button class="primary" onclick="location.reload()">Try again</button>
         <a class="secondary" href="/">Go home</a>

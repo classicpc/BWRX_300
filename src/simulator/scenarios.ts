@@ -1,13 +1,16 @@
 import type { SimulationState } from './demo';
 
+// Short challenge presets used by the scenario menu in the React wrapper.
 export const scenarios = [
-  { id: 'grid', number: '01', name: 'Grid demand spike', duration: 60, briefing: 'A cold front has pushed electricity demand up. The grid needs 300 MWe. Bring output up steadily without crossing a safety limit.', objective: 'Hold output within 12 MWe of 300 for five seconds.', takeaway: 'Smooth control-rod movements keep power and steam production in balance.' },
-  { id: 'feedwater', number: '02', name: 'Loss of feedwater', duration: 60, briefing: 'The main feedwater pump has tripped. Water is still boiling away. Cut reactor demand to 45% or below so less water boils off.', objective: 'Restore stable water level above 85% for five seconds.', takeaway: 'Water removes heat and covers the fuel. Reducing power slows boil-off until feedwater is back.' },
-  { id: 'earthquake', number: '03', name: 'Earthquake scram', duration: 60, briefing: 'A seismic signal has shut down the reactor. The chain reaction stops, but decay heat remains. Verify shutdown and let the isolation condenser remove heat.', objective: 'Confirm low reactor power, covered fuel, safe pressure, and passive cooling for five seconds.', takeaway: 'A scram stops the chain reaction, not decay heat. Gravity-fed cooling continues protecting the core.' },
+  { id: 'grid', number: '01', name: 'Grid demand spike', duration: 60, briefing: 'Electricity demand has increased. Bring the plant up to 300 MWe without crossing a safety limit.', objective: 'Hold output within 12 MWe of 300 for five seconds.', takeaway: 'Smooth rod movement helps keep reactor power and turbine output in balance.' },
+  { id: 'feedwater', number: '02', name: 'Loss of feedwater', duration: 60, briefing: 'The main feedwater pump has tripped. Lower reactor demand to slow boil-off and protect water level.', objective: 'Restore stable water level above 85% for five seconds.', takeaway: 'Lower power reduces steam production and gives the system time to recover water inventory.' },
+  { id: 'earthquake', number: '03', name: 'Earthquake scram', duration: 60, briefing: 'A seismic signal has scrammed the reactor. Confirm shutdown and rely on passive cooling to remove decay heat.', objective: 'Confirm low reactor power, covered fuel, safe pressure, and passive cooling for five seconds.', takeaway: 'A scram stops the chain reaction, but decay heat still has to be removed.' },
 ] as const;
 
 export type Scenario = (typeof scenarios)[number];
 
+// Basic pass/fail rules for each scenario. These are intentionally simple and visible
+// in code so the grading logic is easy to explain and adjust.
 export function scenarioSafe(id: string, state: Pick<SimulationState, 'pw' | 'p' | 'level' | 'mwe' | 'scram' | 'icOpen' | 'qic' | 'lever' | 'ctl'>): boolean {
   if (state.level < 75 || state.p >= 8.0) return false;
   if (id === 'earthquake') return state.scram && state.pw < 0.05 && state.icOpen && state.qic > 0;

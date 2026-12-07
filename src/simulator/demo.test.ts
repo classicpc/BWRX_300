@@ -4,6 +4,7 @@ import { demoDemand, type DemoState } from './demo';
 const state: DemoState = { phase: 'grid', t: 0, lever: 100, disp: 300, fwOK: true, ev: { tu: 0 }, ctl: { rfpStby: false } };
 
 describe('Hands-free operator', () => {
+  // These checks keep the scripted demo behavior stable as the simulator logic changes.
   it('reduces demand below the original 45% feedwater recovery threshold', () => {
     expect(demoDemand({ ...state, fwOK: false })).toBe(55);
   });

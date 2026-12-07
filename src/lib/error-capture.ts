@@ -1,5 +1,5 @@
-// When h3 turns a thrown error into a generic 500 response, the original stack trace is
-// lost. This file remembers the last error that was logged so server.ts can get it back.
+// If h3 turns a thrown SSR error into a generic 500 response, the original stack is lost.
+// Keep the last logged error around so server.ts can still surface something useful.
 
 let lastCapturedError: { error: unknown; at: number } | undefined;
 // Only trust a remembered error for a few seconds, so an old error isn't blamed for a new request.
@@ -9,10 +9,7 @@ function record(error: unknown) {
   lastCapturedError = { error, at: Date.now() };
 }
 
-// h3's HTTPError serialises to {"status":500,"unhandled":true,"message":"HTTPError"}, with no
-// stack and no cause. A plain console.error(error) therefore logs almost nothing useful.
-// describeError() turns an Error into text that keeps the message, the stack, and the whole
-// chain of causes, with limits so one huge error can't flood the logs.
+// h3's HTTPError serializes without a useful stack, so expand logged errors into readable text.
 const CAUSE_DEPTH_LIMIT = 5;
 const DESCRIPTION_LENGTH_LIMIT = 8_000;
 
@@ -50,9 +47,7 @@ function isErrorLike(value: unknown): value is Error {
   return value instanceof Error;
 }
 
-// Wrap console.error so that any error logged anywhere (including inside h3, which we can't
-// hook into directly) is remembered for consumeLastCapturedError() and printed in the
-// expanded form from describeError().
+// Wrap console.error so logged errors are both remembered and expanded.
 const originalConsoleError = console.error.bind(console);
 console.error = (...args: unknown[]) => {
   const expanded = args.map((arg) => {
@@ -70,8 +65,7 @@ if (typeof globalThis.addEventListener === "function") {
   );
 }
 
-// Hands back the most recent error (if it's still fresh) and forgets it, so each error is
-// only used once.
+// Return the most recent captured error if it is still fresh, then clear it.
 export function consumeLastCapturedError(): unknown {
   if (!lastCapturedError) return undefined;
   if (Date.now() - lastCapturedError.at > TTL_MS) {

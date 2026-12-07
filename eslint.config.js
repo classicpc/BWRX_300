@@ -5,6 +5,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
+// ESLint setup for the React/TanStack app. The rules are intentionally pretty light:
+// enough to catch real mistakes without turning every style choice into a warning.
 export default tseslint.config(
   { ignores: ["dist", ".output", ".vinxi", ".oj-cache"] },
   {

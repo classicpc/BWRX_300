@@ -75,9 +75,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Page title and link-preview info. Every page route (including "/") can override this
-    // with its own head(). There's deliberately no og:image or twitter:image here, because
-    // any page without its own image would inherit this one.
+    // Default page metadata. Individual routes can override this in head().
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -103,7 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-function RootShell({ children }: { children: ReactNode }) {
+function RootShell({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
       <head>
@@ -122,7 +120,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Child routes render here, so this has to stay or every page goes blank. */}
+      {/* Route content renders here. */}
       <Outlet />
     </QueryClientProvider>
   );

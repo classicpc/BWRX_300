@@ -1,3 +1,4 @@
+// Small subset of simulator state used by the hands-free startup logic.
 export interface DemoState {
   phase: string;
   t: number;
@@ -9,6 +10,7 @@ export interface DemoState {
   ctl: { rfpStby: boolean };
 }
 
+// Convert the current simulated conditions into the next target lever position for the demo.
 export function demoDemand(state: DemoState): number {
   if (state.phase === 'idle') return 100;
   if (!state.fwOK) return 55;

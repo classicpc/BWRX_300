@@ -6,6 +6,7 @@ import tsConfigPaths from "vite-tsconfig-paths";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
 
+// GitHub Pages needs a repository subpath, while local/dev and other deploy targets use `/`.
 const isGitHubPages = process.env.GITHUB_PAGES === "true";
 
 // Build setup for the simulator app.

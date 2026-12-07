@@ -3,6 +3,8 @@ import { Simulator } from '@/simulator/Simulator';
 import markup from '@/simulator/legacy/control.html?raw';
 import css from '@/simulator/legacy/main.css?url';
 
+// Main simulator route. The legacy control-room HTML and CSS are loaded here and then
+// enhanced by the React wrapper in Simulator.tsx.
 export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({

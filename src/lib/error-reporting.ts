@@ -4,9 +4,8 @@ type RuntimeErrorOptions = {
   severity?: "error" | "warning" | "info";
 };
 
-// Logs an error from the browser, along with the page it happened on. For now this only
-// goes to the console. `_options` is accepted so a real error tracker can be plugged in
-// later without changing every caller.
+// Browser-side error logging. Right now this just writes to the console.
+// `_options` stays in the signature so a real reporter can be added later.
 export function reportRuntimeError(
   error: unknown,
   context: Record<string, unknown> = {},
@@ -23,8 +22,7 @@ export function reportRuntimeError(
 
 const MAX_SERIALIZED_LENGTH = 2000;
 
-// Turns whatever was thrown (an Error, a failed Response, a string, or any object) into a
-// short readable message. Anything that has to be JSON-stringified is capped in length.
+// Convert unknown thrown values into a short readable message.
 function describeThrown(error: unknown): string {
   if (error instanceof Response) {
     return `Response ${error.status}${error.url ? ` at ${error.url}` : ""}`;

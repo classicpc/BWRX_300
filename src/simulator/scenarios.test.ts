@@ -4,6 +4,7 @@ import { scenarioSafe, operatorGrade, scenarios } from './scenarios';
 const state = { pw: 1, p: 7.2, level: 100, mwe: 300, scram: false, icOpen: false, qic: 0, lever: 100, ctl: { rfpStby: false } };
 
 describe('Narrative scenarios', () => {
+  // Scenario grading is intentionally rule-based, so the expected outcomes are easy to verify.
   it('includes grid demand, feedwater loss, and earthquake scram', () => {
     expect(scenarios.map(s => s.id)).toEqual(['grid', 'feedwater', 'earthquake']);
   });

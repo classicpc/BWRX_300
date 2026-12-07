@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { CircleHelp, FlaskConical, Hand, Play, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { initializeSimulator } from './legacy-runtime';
-import { demoDemand } from './demo';
 import { Welcome } from './Welcome';
 import { ExhibitModal } from './ExhibitModal';
 import { ExhibitHelp } from './ExhibitHelp';
@@ -12,6 +11,9 @@ import { scenarios, scenarioSafe, operatorGrade, clock, type Scenario } from './
 import { upgradeControls } from './upgrade-controls';
 import { createPlantAudio } from './audio';
 
+// The retained simulator still expects to own a chunk of raw HTML.
+// Memoizing this wrapper avoids re-injecting that markup and wiping the DOM nodes
+// that the legacy scripts already attached listeners to.
 const LegacyMarkup = memo(function LegacyMarkup({ markup }: { markup: string }) {
   return <div dangerouslySetInnerHTML={{ __html: markup }} />;
 });
@@ -25,18 +27,30 @@ const demoStages = [
 ];
 
 const startupTourSlides = [
-  { title: 'Nuclear energy', text: 'The BWRX-300 uses nuclear fission to produce heat. That heat makes steam, drives a turbine, and generates electricity without burning fossil fuel.' },
-  { title: 'What is nuclear fission?', text: 'A neutron strikes a uranium-235 nucleus and splits it into smaller nuclei. The fission releases heat and more neutrons, producing a controlled chain reaction.' },
-  { title: 'The reactor core', text: 'Thousands of uranium fuel pellets sit inside metal fuel channels in the reactor core. The fuel provides heat while the control rods regulate the reaction.' },
-  { title: 'Control rods', text: 'Control rods absorb neutrons. They are raised to allow more fission or lowered to absorb more neutrons and reduce reactor power.' },
-  { title: 'Natural circulation coolant', text: 'Light water circulates through the reactor core by natural circulation. Heated water rises through the chimney while cooler water returns down the downcomer.' },
-  { title: 'The pressure vessel', text: 'The reactor core and chimney sit inside the steel reactor pressure vessel. The vessel contains the coolant and steam at operating pressure.' },
-  { title: 'Isolation condenser', text: 'The passive isolation condenser can remove decay heat without pumps or AC power by using gravity-driven steam and condensate flow.' },
-  { title: 'Turbine and generator', text: 'Reactor steam drives the turbine and turbine-generator, producing electricity for the grid.' },
-  { title: 'Condenser', text: 'Used steam returns to liquid water in the main condenser and is returned to the reactor feedwater system.' },
-];
+  { title: 'Nuclear energy', text: 'The BWRX-300 uses fission to make heat. That heat makes steam, drives a turbine, and produces electricity.' },
+  { title: 'What is nuclear fission?', text: 'A neutron splits a uranium-235 nucleus into smaller parts. That releases heat and more neutrons, which keeps the chain reaction going in a controlled way.' },
+  { title: 'The reactor core', text: 'Fuel pellets sit inside fuel channels in the reactor core. The fuel provides heat while the control rods regulate reactor power.' },
+  { title: 'Control rods', text: 'Control rods absorb neutrons. Raising them allows more fission; lowering them reduces power.' },
+  { title: 'Natural circulation coolant', text: 'Water circulates through the reactor by natural circulation. Hotter water rises through the chimney and cooler water returns downward.' },
+  { title: 'The pressure vessel', text: 'The reactor core and chimney sit inside the pressure vessel, which holds the coolant and steam at operating pressure.' },
+  { title: 'Isolation condenser', text: 'The isolation condenser removes decay heat without normal pump-driven cooling by condensing steam and returning water to the vessel.' },
+  { title: 'Turbine and generator', text: 'Steam from the reactor drives the turbine and generator to produce electricity for the grid.' },
+  { title: 'Condenser', text: 'After leaving the turbine, steam is condensed back into water and returned to the feedwater system.' },
+] as const;
 
-export function Simulator({ markup, detail = false }: { markup: string; detail?: boolean }) {
+const introFocusBySlide = ['whole', 'rpv', 'rpv', 'rpv', 'rpv', 'rpv', 'ic', 'turb', 'cond'] as const;
+const introDetailBySlide = ['rpv', 'rpv', 'rpv', 'rpv', 'rpv', 'rpv', 'ic', 'turb', 'cond'] as const;
+const introSubpartBySlide = [null, null, 'fuel', 'rods', 'fw', 'vessel', 'pool', 'gen', 'hotwell'] as const;
+
+type SimulatorProps = {
+  markup: string;
+  detail?: boolean;
+};
+
+// Main bridge between the retained browser-only simulator and the React exhibit UI.
+// React handles overlays, onboarding, scenarios, and debriefs; the underlying plant
+// state still lives in the legacy simulator exposed on `window.__bwr`.
+export function Simulator({ markup, detail = false }: Readonly<SimulatorProps>) {
   const started = useRef(false);
   const [error, setError] = useState('');
   const [target, setTarget] = useState<Element | null>(null);
@@ -65,6 +79,8 @@ export function Simulator({ markup, detail = false }: { markup: string; detail?:
     timerStart: 0,
   });
 
+  // Load the retained simulator scripts once, then capture the DOM mount points
+  // that React uses for portals (header tools, HUD overlay, startup tour panel).
   useEffect(() => {
     if (started.current) return;
     started.current = true;
@@ -78,6 +94,8 @@ export function Simulator({ markup, detail = false }: { markup: string; detail?:
     }).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'The simulator could not load.'));
   }, [detail]);
 
+  // Poll the legacy simulator state a few times per second and mirror only the small
+  // pieces of state the React layer needs for overlays, scoring, and the debrief dialog.
   useEffect(() => {
     if (detail) return;
     let previousTime = 0;
@@ -108,11 +126,32 @@ export function Simulator({ markup, detail = false }: { markup: string; detail?:
         setChallenge(null);
       }
       const result = controls.summary();
-      setDebrief({ title: active?.name || (success ? 'Shift complete' : 'Safety shutdown'), success,
-        grade: operatorGrade(success, active ? 3 : result.stars), score: active && success ? 300 + Math.round(Math.max(0, active.duration - state.t) * 5) : Math.round(Math.max(0, state.score)),
-        accuracy: active ? success ? 100 : 0 : Math.round(result.acc * 100), elapsed: state.t, events: active ? success ? 1 : 0 : state.evPass,
-        takeaway: active?.takeaway || (success ? 'Natural circulation, passive cooling, and timely operator action kept the plant safe.' : `The protection system responded to ${state.why || 'an unsafe condition'}. Use the water, pressure, and power readings to plan your next run.`),
-        timeline: state.log.filter(event => event.kind !== 'info' || event.msg.includes('started') || event.msg.includes('Operator') || event.msg.includes('Scenario')).map(event => ({ t: event.t, msg: event.msg })).slice(-14),
+      const title = active?.name || (success ? 'Shift complete' : 'Safety shutdown');
+      const grade = operatorGrade(success, active ? 3 : result.stars);
+      const score = active && success
+        ? 300 + Math.round(Math.max(0, active.duration - state.t) * 5)
+        : Math.round(Math.max(0, state.score));
+      const accuracy = active ? (success ? 100 : 0) : Math.round(result.acc * 100);
+      const events = active ? (success ? 1 : 0) : state.evPass;
+      const takeaway = active?.takeaway
+        || (success
+          ? 'Natural circulation, passive cooling, and timely operator action kept the plant safe.'
+          : `The protection system responded to ${state.why || 'an unsafe condition'}. Use the water, pressure, and power readings to plan your next run.`);
+      const timeline = state.log
+        .filter(event => event.kind !== 'info' || event.msg.includes('started') || event.msg.includes('Operator') || event.msg.includes('Scenario'))
+        .map(event => ({ t: event.t, msg: event.msg }))
+        .slice(-14);
+
+      setDebrief({
+        title,
+        success,
+        grade,
+        score,
+        accuracy,
+        elapsed: state.t,
+        events,
+        takeaway,
+        timeline,
       });
       setDemo(false);
     }, 250);
@@ -138,6 +177,8 @@ export function Simulator({ markup, detail = false }: { markup: string; detail?:
     else { audio.current = createPlantAudio(); setSound(true); }
   }
 
+  // Hands-free startup mode. This drives the same controls a user would use, but blocks
+  // most operator input so the demo can run predictably from start to finish.
   useEffect(() => {
     if (!demo) return;
     window.__bwr?.openDetailWindow('rpv', { keepMainFocus: true });
@@ -152,7 +193,7 @@ export function Simulator({ markup, detail = false }: { markup: string; detail?:
     window.__bwr?.jumpToStage(0);
     window.__setPlantMode?.('3d');
     window.__setTourView?.();
-setDemoStage(0);
+    setDemoStage(0);
     demoStageRef.current = 0;
     stepTwoReached80At.current = null;
     demoSequenceRef.current = { stage: 'to80', timerStart: 0 };
@@ -256,6 +297,18 @@ setDemoStage(0);
     window.__setTourFocus?.('whole');
   }
 
+  // Keep the intro slide text, camera focus, and matching detail cutaway in sync.
+  function showIntroSlide(index: number) {
+    setIntroTour(index);
+    const detailPart = introDetailBySlide[index];
+    const subpart = introSubpartBySlide[index];
+    window.__setTourFocus?.(introFocusBySlide[index]);
+    window.__bwr?.openDetailWindow(detailPart, { keepMainFocus: true });
+    if (subpart) {
+      window.__bwr?.selectDetailSubpart?.(detailPart, subpart, { keepMainFocus: true });
+    }
+  }
+
   function nextIntroSlide() {
     if (introTour === null) return;
     if (introTour >= startupTourSlides.length - 1) {
@@ -263,28 +316,12 @@ setDemoStage(0);
       setDemo(true);
       return;
     }
-    const next = introTour + 1;
-    setIntroTour(next);
-    const focus = ['whole','rpv','rpv','rpv','rpv','rpv','ic','turb','cond'] as const;
-    const detailParts = ['rpv','rpv','rpv','rpv','rpv','rpv','ic','turb','cond'] as const;
-    window.__setTourFocus?.(focus[next]);
-    window.__bwr?.openDetailWindow(detailParts[next], { keepMainFocus: true });
-    const subparts = [null, null, 'fuel', 'rods', 'fw', 'vessel', 'pool', 'gen', 'hotwell'];
-    const subpart = subparts[next];
-    if (subpart) window.__bwr?.selectDetailSubpart?.(detailParts[next], subpart, { keepMainFocus: true });
+    showIntroSlide(introTour + 1);
   }
 
   function previousIntroSlide() {
     if (introTour === null || introTour === 0) return;
-    const next = introTour - 1;
-    setIntroTour(next);
-    const focus = ['whole','rpv','rpv','rpv','rpv','rpv','ic','turb','cond'] as const;
-    const detailParts = ['rpv','rpv','rpv','rpv','rpv','rpv','ic','turb','cond'] as const;
-    window.__setTourFocus?.(focus[next]);
-    window.__bwr?.openDetailWindow(detailParts[next], { keepMainFocus: true });
-    const subparts = [null, null, 'fuel', 'rods', 'fw', 'vessel', 'pool', 'gen', 'hotwell'];
-    const subpart = subparts[next];
-    if (subpart) window.__bwr?.selectDetailSubpart?.(detailParts[next], subpart, { keepMainFocus: true });
+    showIntroSlide(introTour - 1);
   }
 
   function toggleDemo() {
@@ -331,7 +368,7 @@ setDemoStage(0);
         <p>{startupTourSlides[introTour].text}</p>
         <div className="startup-intro-actions">
           <Button variant="outline" size="sm" onClick={() => { setIntroTour(null); setDemo(true); }}>Skip</Button>
-          <Button variant="outline" size="sm" disabled={introTour === 0} onClick={previousIntroSlide}>{introTour === 0 ? 'Back' : 'Back'}</Button>
+          <Button variant="outline" size="sm" disabled={introTour === 0} onClick={previousIntroSlide}>Back</Button>
           <Button size="sm" onClick={nextIntroSlide}>{introTour === startupTourSlides.length - 1 ? 'Start steps' : 'Next'}</Button>
         </div>
       </section>

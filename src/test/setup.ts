@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 
+// jsdom does not implement every browser API the app touches.
+// Stub the small pieces our tests rely on so component tests stay focused.
 Object.defineProperty(window, "scrollTo", {
   writable: true,
   value: () => {},

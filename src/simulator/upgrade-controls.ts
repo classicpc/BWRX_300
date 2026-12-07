@@ -1,7 +1,10 @@
+// Small DOM cleanup pass applied after the legacy simulator finishes loading.
+// This replaces emoji-like button labels with SVG icons and adds a few clearer labels.
 export function upgradeControls() {
   for (const button of document.querySelectorAll<HTMLButtonElement>('.museum button')) {
     if (!button.querySelector('svg')) button.innerHTML = button.innerHTML.replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim();
   }
+  // These IDs come from the retained legacy markup, so keep the mapping local and explicit.
   const icons: Record<string, { title: string; path: string }> = {
     p3L: { title: 'Rotate left', path: 'm12 5-7 7 7 7M5 12h14' },
     p3R: { title: 'Rotate right', path: 'm12 5 7 7-7 7M5 12h14' },
@@ -29,5 +32,5 @@ export function upgradeControls() {
   if (labels) { labels.textContent = 'All labels'; labels.title = 'Toggle all component labels on the 3D plant'; }
   document.getElementById('lever')?.setAttribute('title', 'Control rod insertion: 100% is fully off, 20% is the full-power operating floor.');
   const brand = document.querySelector('.brand small');
-  if (brand) brand.textContent = 'Small modular reactor · interactive exhibit';
+  if (brand) brand.textContent = 'Small modular reactor simulator';
 }

@@ -1,6 +1,7 @@
-// Instrument tones and the power-dependent hum are deliberately synthesized:
-// their frequencies follow the simulation rather than a fixed recording.
+// The instrument tones and background hum are synthesized so they can track the live simulation.
 export function createPlantAudio() {
+  // Web Audio setup is intentionally small: one low hum for plant power and one
+  // alarm tone for emergency states. The UI polls this object from Simulator.tsx.
   const context = new AudioContext();
   const master = context.createGain();
   const compressor = context.createDynamicsCompressor();

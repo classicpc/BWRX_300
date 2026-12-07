@@ -1,3 +1,4 @@
+// Load one of the retained browser-only simulator scripts from public/reactor/js.
 export function loadSimulatorScript(name: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
@@ -10,6 +11,8 @@ export function loadSimulatorScript(name: string): Promise<void> {
   });
 }
 
+// Bring in the shared simulation/runtime scripts first, then load the screen-specific
+// controller for either the main control room or the detail/cutaway page.
 export async function initializeSimulator(detail: boolean) {
   for (const name of ['model', 'renderer3d', 'views']) await loadSimulatorScript(name);
   if (detail) {

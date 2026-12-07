@@ -1,14 +1,14 @@
-import "./lib/error-capture";
-
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
+// Minimal shape of TanStack Start's generated server entry.
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };
 
 let serverEntryPromise: Promise<ServerEntry> | undefined;
 
+// Lazy-load the generated server entry once and reuse it after that.
 async function getServerEntry(): Promise<ServerEntry> {
   if (!serverEntryPromise) {
     serverEntryPromise = import("@tanstack/react-start/server-entry").then(
@@ -18,10 +18,8 @@ async function getServerEntry(): Promise<ServerEntry> {
   return serverEntryPromise;
 }
 
-// When a request blows up inside the server handler, h3 catches the throw and turns it into
-// a plain 500 response with the body {"unhandled":true,"message":"HTTPError"}. A try/catch
-// around the handler never sees that, so we check the response body ourselves and swap in
-// our own error page.
+// h3 can swallow a thrown SSR error and return a generic JSON 500 instead.
+// When that happens, replace it with our HTML error page.
 async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
@@ -46,9 +44,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
-// The host already compresses responses at the edge, so don't gzip/brotli anything here or
-// set a content-encoding header. Doing both would encode the body twice and the page would
-// come out garbled.
+// Response compression is handled upstream, so do not add another layer here.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {

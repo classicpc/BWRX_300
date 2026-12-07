@@ -2,6 +2,8 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Simulator } from '@/simulator/Simulator';
 import markup from '@/simulator/legacy/detail.html?raw';
 
+// Separate route for the synchronized cutaway/detail view.
+// This keeps the inspection screen available on its own page or second window.
 export const Route = createFileRoute('/detail')({
   ssr: false,
   head: () => ({

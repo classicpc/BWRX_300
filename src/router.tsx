@@ -2,9 +2,10 @@ import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
+// Router factory used by TanStack Start on both the server and the client.
+// Keeping it as a function makes request-scoped setup straightforward.
 export const getRouter = () => {
-  // Make a fresh QueryClient for every request. If it lived at module level, one visitor's
-  // cached data could leak into the next visitor's server-rendered page.
+  // Use a fresh QueryClient per request so server-rendered state is not shared.
   const queryClient = new QueryClient();
 
   const router = createRouter({
@@ -12,8 +13,7 @@ export const getRouter = () => {
     basepath: import.meta.env.BASE_URL.replace(/\/$/, "") || "/",
     context: { queryClient },
     scrollRestoration: true,
-    // Treat preloaded data as stale right away so React Query decides when to refetch.
-    // Cache timing should be configured on the QueryClient, not here.
+    // Let React Query decide when preloaded data should be refetched.
     defaultPreloadStaleTime: 0,
   });
 

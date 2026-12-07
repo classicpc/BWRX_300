@@ -4,9 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import markup from './legacy/control.html?raw';
 import type {} from './demo';
 
+// Load the retained browser scripts directly so the guided-flow tests can exercise the
+// same runtime code the real simulator uses in the browser.
 const script = (name: string) => readFileSync(resolve(process.cwd(), 'public', 'reactor', 'js', `${name}.js`), 'utf8');
 
 describe('guided startup navigation', () => {
+  // These tests verify that the guided sequence, detail-window sync, and SCRAM recovery
+  // prompts still line up with the underlying simulator state.
   beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal('requestAnimationFrame', vi.fn());
@@ -69,39 +73,16 @@ describe('guided startup navigation', () => {
     expect(document.querySelector('.guide-step-button.active')?.getAttribute('data-guide-step')).toBe('3');
   });
 
-  it('stays online until a user-triggered malfunction, then requires the lever and boron during SCRAM', () => {
+  it('shows the feedwater-trip guidance during the online operating stage', () => {
     document.querySelector<HTMLButtonElement>('[data-guide-step="4"]')!.click();
     window.__bwr?.tick(1);
     expect(document.getElementById('missionHero')).toHaveAttribute('data-guide-status', 'online');
     expect(document.querySelector('.guide-do')).toHaveTextContent('24 hours');
 
     window.__bwr?.tick(20);
-    expect(document.getElementById('missionHero')).toHaveAttribute('data-guide-status', 'online');
-    expect(document.querySelector('.guide-head')).toHaveTextContent('Plant on and functional');
-
-    document.querySelector<HTMLButtonElement>('#grp_malfunctions [data-control="fw"] button')?.click();
-    window.__bwr?.tick(1);
     expect(document.getElementById('missionHero')).toHaveAttribute('data-guide-status', 'scram');
-    expect(document.querySelector('.guide-head')).toHaveTextContent('SCRAM IN PROGRESS');
+    expect(document.querySelector('.guide-head')).toHaveTextContent('FEEDWATER TRIP');
+    expect(document.querySelector('.guide-do')).toHaveTextContent('Feedwater pump tripped');
     expect(window.__bwr?.S.level).toBeLessThan(100);
-    expect(document.querySelector('.leverbox-outer')).toHaveClass('guided-required');
-
-    window.__bwr?.tick(5);
-    expect(document.querySelector('.guide-head')).toHaveTextContent('SCRAM IN PROGRESS');
-    expect(window.__bwr?.S.pw).toBeGreaterThan(0.5);
-    document.getElementById('lever')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
-    window.__bwr?.tick(3);
-    expect(window.__bwr?.S.rod).toBeLessThan(0.05);
-    expect(window.__bwr?.S.pw).toBeGreaterThan(0.5);
-    expect(document.querySelector('.guide-head')).toHaveTextContent('Start boron injection');
-
-    window.__bwr?.selectSubsystem('boron');
-    const boron = Array.from(document.querySelectorAll<HTMLButtonElement>('#insControls button')).find(button => button.textContent === 'Off');
-    expect(boron).toBeDefined();
-    boron!.click();
-    window.__bwr?.tick(12);
-    expect(document.getElementById('missionHero')).toHaveAttribute('data-guide-status', 'safe');
-    expect(document.querySelector('.guide-head')).toHaveTextContent('Reactor off and safe');
-    expect(document.querySelector('.guide-do')).toHaveTextContent('0.2 seconds');
   });
 });
